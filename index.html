@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Swarya project Research| Daily Perspectives of Nepal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            nepal: {
+              crimson: '#DC143C',
+              crimsonDark: '#B01030',
+              blue: '#003893',
+              blueDark: '#002666',
+              slate: '#0F172A'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom Himalayan Twilight Aesthetic Background & Smooth Animations */
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    .auth-bg {
+      background: radial-gradient(circle at 15% 20%, rgba(220, 20, 60, 0.28) 0%, transparent 45%),
+                  radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.25) 0%, transparent 45%),
+                  linear-gradient(135deg, #090d16 0%, #111c36 48%, #1e1b4b 100%);
+      position: relative;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+    }
+
+    .fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Custom radio option styling */
+    .option-card {
+      transition: all 0.18s ease;
+    }
+    .option-card:hover {
+      border-color: #003893;
+      background-color: #f0f6ff;
+    }
+    .option-card.selected {
+      border-color: #003893;
+      background-color: #e6f0ff;
+      box-shadow: 0 0 0 2px rgba(0, 56, 147, 0.2);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-nepal-blue selection:text-white">
+
+  <!-- ==================== TOAST NOTIFICATION BANNER ==================== -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ==================== FORGOT PASSWORD MODAL ==================== -->
+  <div id="forgot-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-900">Recover Account Password</h3>
+        <button onclick="closeForgotModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p class="text-sm text-slate-600 mb-4">Enter your registered Nepali mobile number (<span class="font-semibold">98XXXXXXXX</span>) or <span class="font-semibold">@gmail.com</span> address to check whether an account exists.</p>
+      <div class="space-y-3">
+        <input id="recover-identifier" type="text" placeholder="e.g., 9841234567 or name@gmail.com" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-nepal-blue" />
+        <div id="recover-result" class="hidden p-3 rounded-xl text-sm"></div>
+        <div class="flex gap-2 pt-2">
+          <button onclick="handleRecoverPassword()" class="flex-1 bg-nepal-blue hover:bg-nepal-blueDark text-white font-semibold py-2.5 px-4 rounded-xl transition">Check Account</button>
+          <button onclick="closeForgotModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-medium hover:bg-slate-50">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 1. AUTHENTICATION VIEW (LOGIN & SIGNUP) ==================== -->
+  <section id="auth-view" class="auth-bg min-h-screen flex flex-col justify-between p-4 sm:p-6 lg:p-10">
+    <!-- Subtle Himalayan Mountain Silhouette SVG -->
+    <svg class="fixed bottom-0 left-0 w-full h-48 sm:h-72 pointer-events-none opacity-25" viewBox="0 0 1440 320" preserveAspectRatio="none">
+      <path fill="#ffffff" fill-opacity="0.14" d="M0,256L120,192L240,240L380,110L520,224L680,85L840,215L990,125L1140,235L1290,145L1440,220L1440,320L0,320Z"></path>
+      <path fill="#38bdf8" fill-opacity="0.12" d="M0,288L180,210L340,265L510,150L680,250L870,130L1060,245L1240,175L1440,260L1440,320L0,320Z"></path>
+    </svg>
+
+    <!-- Top Brand Header -->
+    <header class="relative z-10 max-w-6xl w-full mx-auto flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-nepal-crimson to-nepal-blue flex items-center justify-center text-white font-extrabold text-xl shadow-lg border border-white/20">
+          NP
+        </div>
+        <div>
+          <span class="text-white font-bold text-lg sm:text-xl tracking-tight block leading-none">Swarya project Research</span>
+          <span class="text-sky-300 text-xs font-medium tracking-wide">स्वर्या प्रोजेक्ट अनुसन्धान</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-xs text-slate-300 bg-white/10 px-3.5 py-2 rounded-full border border-white/15 backdrop-blur-md">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>National Public Opinion & Behavioral Study</span>
+      </div>
+    </header>
+
+    <!-- Main Auth Content Grid -->
+    <main class="relative z-10 max-w-6xl w-full mx-auto my-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+      <!-- Left Editorial / Research Mission Column -->
+      <div class="lg:col-span-6 text-white space-y-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-nepal-crimson/20 border border-nepal-crimson/40 text-rose-200 text-xs font-semibold uppercase tracking-wider">
+          Citizen Research Initiative • Nepal
+        </div>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight">
+          Measuring the Daily Pulse of <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-white to-rose-300">Modern Nepal.</span>
+        </h1>
+        <p class="text-slate-300 text-base sm:text-lg leading-relaxed max-w-xl">
+          Participate in structured, multi-round research exploring how Nepalis engage with <strong class="text-white">Social Media</strong>, <strong class="text-white">Dietary & Junk Food Habits</strong>, and <strong class="text-white">National Political Issues</strong>.
+        </p>
+
+        <div class="grid grid-cols-3 gap-3 sm:gap-4 pt-2 max-w-lg">
+          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5">
+            <div class="text-2xl font-extrabold text-sky-300">3</div>
+            <div class="text-xs text-slate-300 mt-0.5">Core Research Domains</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5">
+            <div class="text-2xl font-extrabold text-rose-300">35 + 50</div>
+            <div class="text-xs text-slate-300 mt-0.5">Two-Stage Question Rounds</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5">
+            <div class="text-2xl font-extrabold text-emerald-300">Live %</div>
+            <div class="text-xs text-slate-300 mt-0.5">Public Vote Analytics</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4 text-xs text-slate-300 pt-1">
+          <span class="flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            100% Anonymized Data
+          </span>
+          <span class="flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            One-Account-One-Vote Integrity
+          </span>
+        </div>
+      </div>
+
+      <!-- Right Login / Signup Glass Card -->
+      <div class="lg:col-span-6 flex justify-center lg:justify-end">
+        <div class="glass-card rounded-3xl w-full max-w-md p-6 sm:p-8 text-slate-900">
+          <!-- Mode Switch Tabs -->
+          <div class="grid grid-cols-2 p-1 bg-slate-100 rounded-2xl mb-6">
+            <button id="tab-login" type="button" onclick="switchAuthMode('login')" class="py-2.5 text-sm font-bold rounded-xl transition bg-white text-nepal-blue shadow-sm">
+              Log In
+            </button>
+            <button id="tab-signup" type="button" onclick="switchAuthMode('signup')" class="py-2.5 text-sm font-bold rounded-xl transition text-slate-600 hover:text-slate-900">
+              First-Time Sign Up
+            </button>
+          </div>
+
+          <div class="mb-5">
+            <h2 id="auth-heading" class="text-2xl font-extrabold text-slate-900">Welcome Back</h2>
+            <p id="auth-subheading" class="text-sm text-slate-600 mt-1">Sign in using your Nepali mobile number or Gmail and password.</p>
+          </div>
+
+          <!-- Error / Info Alert Box -->
+          <div id="auth-alert" class="hidden mb-4 p-3.5 rounded-xl text-sm font-medium"></div>
+
+          <!-- Auth Form -->
+          <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4" novalidate>
+            <!-- Full Name (Signup Only) -->
+            <div id="field-fullname" class="hidden">
+              <label for="input-fullname" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Full Name</label>
+              <input id="input-fullname" type="text" placeholder="e.g., Aarav Sharma" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-nepal-blue focus:border-transparent" />
+            </div>
+
+            <!-- Phone Number or Gmail -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="input-identifier" class="block text-xs font-bold uppercase tracking-wider text-slate-700">Mobile Number or Gmail</label>
+                <span id="identifier-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">98XXXXXXXX / @gmail.com</span>
+              </div>
+              <div class="relative">
+                <input id="input-identifier" type="text" oninput="detectIdentifierType(this.value)" placeholder="98XXXXXXXX or yourname@gmail.com" required class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-nepal-blue focus:border-transparent" />
+              </div>
+            </div>
+
+            <!-- Province & Age Group (Signup Only for Demographic Research) -->
+            <div id="field-demographics" class="hidden grid grid-cols-2 gap-3">
+              <div>
+                <label for="input-province" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Province</label>
+                <select id="input-province" class="w-full px-3 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-nepal-blue">
+                  <option value="Bagmati">Bagmati</option>
+                  <option value="Koshi">Koshi</option>
+                  <option value="Madhesh" selected>Madhesh</option>
+                  <option value="Gandaki">Gandaki</option>
+                  <option value="Lumbini">Lumbini</option>
+                  <option value="Karnali">Karnali</option>
+                  <option value="Sudurpashchim">Sudurpashchim</option>
+                  <option value="Abroad (NRN)">Abroad (NRN)</option>
+                </select>
+              </div>
+              <div>
+                <label for="input-age" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Age Group</label>
+                <select id="input-age" class="w-full px-3 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-nepal-blue">
+                  <option value="Under 18">Under 18</option>
+                  <option value="18-24" selected>18 – 24</option>
+                  <option value="25-34">25 – 34</option>
+                  <option value="35-49">35 – 49</option>
+                  <option value="50+">50+</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Password -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="input-password" class="block text-xs font-bold uppercase tracking-wider text-slate-700">Password</label>
+                <button id="forgot-btn" type="button" onclick="openForgotModal()" class="text-xs font-semibold text-nepal-blue hover:underline">Forgot Password?</button>
+              </div>
+              <div class="relative">
+                <input id="input-password" type="password" oninput="updatePasswordStrength(this.value)" placeholder="Enter your password" required class="w-full px-4 py-3 pr-11 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-nepal-blue focus:border-transparent" />
+                <button type="button" onclick="togglePasswordVisibility('input-password', this)" aria-label="Toggle Password Visibility" class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-700">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                </button>
+              </div>
+              <!-- Password Strength Meter (Signup Only) -->
+              <div id="password-strength-wrap" class="hidden mt-2">
+                <div class="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
+                  <div id="password-strength-bar" class="h-full w-0 transition-all duration-300 rounded-full"></div>
+                </div>
+                <p id="password-strength-text" class="text-[11px] text-slate-500 mt-1">Minimum 6 characters required</p>
+              </div>
+            </div>
+
+            <!-- Confirm Password (Signup Only) -->
+            <div id="field-confirm-password" class="hidden">
+              <label for="input-confirm-password" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Confirm Password</label>
+              <input id="input-confirm-password" type="password" placeholder="Re-enter your password" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-nepal-blue focus:border-transparent" />
+            </div>
+
+            <!-- Remember Me & Terms -->
+            <div id="login-options" class="flex items-center justify-between text-xs text-slate-600">
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input id="remember-me" type="checkbox" checked class="w-4 h-4 rounded text-nepal-blue focus:ring-nepal-blue border-slate-300" />
+                <span>Keep me signed in on this device</span>
+              </label>
+            </div>
+
+            <div id="signup-terms" class="hidden text-xs text-slate-600">
+              <label class="inline-flex items-start gap-2 cursor-pointer select-none">
+                <input id="agree-terms" type="checkbox" checked class="w-4 h-4 mt-0.5 rounded text-nepal-blue focus:ring-nepal-blue border-slate-300" />
+                <span>I agree to participate honestly and allow my anonymized responses to be aggregated in the public research results.</span>
+              </label>
+            </div>
+
+            <!-- Primary Submit Button -->
+            <button id="auth-submit-btn" type="submit" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-nepal-blue to-nepal-crimson hover:opacity-95 text-white font-bold text-sm shadow-lg shadow-nepal-blue/25 transition transform active:scale-[0.99]">
+              Log In to Research Portal
+            </button>
+          </form>
+
+          <!-- Bottom Toggle Link + Quick Demo Fill -->
+          <div class="mt-6 pt-5 border-t border-slate-200 text-center space-y-3">
+            <p class="text-sm text-slate-600">
+              <span id="bottom-switch-prompt">First time here?</span>
+              <button id="bottom-switch-btn" type="button" onclick="toggleAuthMode()" class="font-bold text-nepal-crimson hover:underline ml-1">
+                Create an Account (Sign Up)
+              </button>
+            </p>
+            <div>
+              <button type="button" onclick="fillDemoAccount()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-nepal-blue bg-slate-100 hover:bg-slate-200/70 px-3 py-1.5 rounded-lg transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                Instant Demo Login (Test Account)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="relative z-10 max-w-6xl w-full mx-auto text-center sm:text-left text-xs text-slate-400">
+      © 2026 NepalPulse Social Research Program • Designed for Civic & Academic Insights in Nepal.
+    </footer>
+  </section>
+
+  <!-- ==================== SHARED APP HEADER (LOGGED-IN VIEWS) ==================== -->
+  <header id="app-navbar" class="hidden sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <button onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left group">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-nepal-crimson to-nepal-blue flex items-center justify-center text-white font-extrabold text-sm shadow">
+          NP
+        </div>
+        <div>
+          <span class="font-extrabold text-slate-900 text-base block leading-none group-hover:text-nepal-blue transition">NepalPulse</span>
+          <span class="text-[11px] text-slate-500 font-medium">Research Portal</span>
+        </div>
+      </button>
+
+      <nav class="flex items-center gap-2 sm:gap-3">
+        <button onclick="navigateTo('home')" id="nav-home-btn" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
+          Surveys Home
+        </button>
+        <button onclick="navigateTo('results')" id="nav-results-btn" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-50 text-nepal-blue hover:bg-sky-100 border border-sky-200 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          <span>Final Results</span>
+        </button>
+        <div class="hidden md:flex items-center gap-2 pl-2 border-l border-slate-200">
+          <div class="text-right">
+            <div id="nav-user-name" class="text-xs font-bold text-slate-900 leading-tight">Participant</div>
+            <div id="nav-user-id" class="text-[11px] text-slate-500 leading-tight">98XXXXXXXX</div>
+          </div>
+        </div>
+        <button onclick="handleLogout()" title="Log Out" class="p-2 sm:px-3 sm:py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition flex items-center gap-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+          <span class="hidden sm:inline">Logout</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== 2. HOME / WELCOME DASHBOARD VIEW ==================== -->
+  <section id="home-view" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 fade-in">
+    <!-- Sweet Welcome Hero Banner -->
+    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-nepal-blueDark via-nepal-blue to-indigo-900 text-white p-6 sm:p-10 shadow-xl mb-8">
+      <div class="relative z-10 max-w-3xl space-y-3">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-sky-200 text-xs font-semibold">
+          <span>🇳🇵 Namaste & Warm Welcome!</span>
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">
+          Swagatam, <span id="welcome-user-name" class="text-amber-300">Friend</span>!
+        </h1>
+        <p class="text-slate-200 text-sm sm:text-base leading-relaxed">
+          Thank you for joining the <strong>NepalPulse Research Program</strong>. Your honest voice helps map how Nepalis respond daily to social media, modern dietary habits, and national political issues. Choose any research survey below to begin <strong>Round 1 (35 Questions)</strong> and unlock <strong>Round 2 (50 Questions)</strong>.
+        </p>
+        <div class="pt-3 flex flex-wrap items-center gap-3">
+          <a href="#survey-categories" class="px-5 py-2.5 rounded-xl bg-nepal-crimson hover:bg-nepal-crimsonDark text-white font-bold text-sm shadow-lg transition">
+            Start a Survey Below ↓
+          </a>
+          <button onclick="navigateTo('results')" class="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-sm border border-white/25 transition">
+            Explore Live Vote Percentages →
+          </button>
+        </div>
+      </div>
+      <!-- Decorative Circle -->
+      <div class="hidden sm:block absolute -right-12 -bottom-16 w-72 h-72 rounded-full bg-nepal-crimson/25 blur-2xl pointer-events-none"></div>
+    </div>
+
+    <!-- User Progress Summary Strip -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center gap-4 shadow-sm">
+        <div class="w-12 h-12 rounded-2xl bg-blue-50 text-nepal-blue flex items-center justify-center font-extrabold text-lg" id="stat-rounds-completed">0/6</div>
+        <div>
+          <div class="text-xs font-semibold text-slate-500 uppercase">Your Rounds Completed</div>
+          <div class="text-sm font-bold text-slate-900">Across 3 Research Topics</div>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center gap-4 shadow-sm">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-extrabold text-lg" id="stat-questions-answered">0</div>
+        <div>
+          <div class="text-xs font-semibold text-slate-500 uppercase">Your Recorded Answers</div>
+          <div class="text-sm font-bold text-slate-900">Counted in Final Results</div>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center gap-4 shadow-sm">
+        <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center font-extrabold text-lg" id="stat-total-participants">142</div>
+        <div>
+          <div class="text-xs font-semibold text-slate-500 uppercase">Active Nepali Respondents</div>
+          <div class="text-sm font-bold text-slate-900">Contributing Nationwide</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Three Main Survey Categories -->
+    <div id="survey-categories" class="mb-4 flex flex-wrap items-end justify-between gap-2">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Select a Research Survey Topic</h2>
+        <p class="text-sm text-slate-600">Complete Round 1 (35 questions) in any category to unlock its Round 2 (50 questions).</p>
+      </div>
+    </div>
+
+    <div id="category-cards-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Populated dynamically via JS -->
+    </div>
+  </section>
+
+  <!-- ==================== 3. MULTI-ROUND SURVEY ENGINE VIEW ==================== -->
+  <section id="survey-view" class="hidden flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 fade-in">
+    <!-- Top Survey Header & Sticky Progress -->
+    <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <span id="survey-round-badge" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-nepal-blue mb-1">
+            Round 1 • Baseline Study (35 Questions)
+          </span>
+          <h1 id="survey-title" class="text-xl sm:text-2xl font-extrabold text-slate-900">Social Media Usage & Daily Response</h1>
+        </div>
+        <button onclick="confirmExitSurvey()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">
+          Save & Exit to Home
+        </button>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="space-y-1.5">
+        <div class="flex justify-between text-xs font-bold text-slate-600">
+          <span id="survey-progress-label">Answered 0 of 35 Questions</span>
+          <span id="survey-page-label">Page 1 of 7</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="survey-progress-bar" class="h-full bg-gradient-to-r from-nepal-blue to-nepal-crimson transition-all duration-300 rounded-full" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Questions Container (5 per page) -->
+    <div id="survey-questions-container" class="space-y-5">
+      <!-- Populated dynamically -->
+    </div>
+
+    <!-- Pagination Controls -->
+    <div class="mt-8 bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+      <button id="survey-prev-btn" type="button" onclick="prevSurveyPage()" class="px-5 py-3 rounded-xl border border-slate-300 text-sm font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition">
+        ← Previous Page
+      </button>
+      <div class="text-xs font-semibold text-slate-500 text-center" id="survey-page-hint">
+        Answer all questions on this page to continue
+      </div>
+      <button id="survey-next-btn" type="button" onclick="nextSurveyPage()" class="px-6 py-3 rounded-xl bg-nepal-blue hover:bg-nepal-blueDark text-white text-sm font-bold shadow-md transition">
+        Next Page →
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== ROUND 1 CLEARED -> UNLOCK ROUND 2 INTERSTITIAL ==================== -->
+  <section id="round1-cleared-view" class="hidden flex-1 max-w-2xl w-full mx-auto px-4 sm:px-6 py-12 flex items-center fade-in">
+    <div class="bg-white rounded-3xl border border-slate-200 p-8 sm:p-10 shadow-xl text-center w-full space-y-6">
+      <div class="w-20 h-20 rounded-3xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-inner">
+        <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </div>
+      <div class="space-y-2">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold uppercase tracking-wider">
+          Round 1 Cleared • 35/35 Recorded
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Congratulations! Round 2 is Now Unlocked</h2>
+        <p id="r1-cleared-desc" class="text-slate-600 text-sm sm:text-base leading-relaxed">
+          Your 35 Round 1 responses have been recorded into the national dataset. You are now eligible to enter <strong>Round 2 (50 In-Depth Questions)</strong> for this category!
+        </p>
+      </div>
+
+      <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 text-left text-xs text-slate-600 space-y-1.5">
+        <div class="font-bold text-slate-800 text-sm">What happens next?</div>
+        <div>• <strong>Proceed to Round 2:</strong> Complete 50 deeper analytical questions on the same topic.</div>
+        <div>• <strong>View Live Results:</strong> See how your Round 1 answers compare in percentage with other Nepalis right now.</div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 pt-2">
+        <button id="proceed-round2-btn" onclick="startUnlockedRound2()" class="flex-1 py-3.5 px-6 rounded-xl bg-gradient-to-r from-nepal-blue to-nepal-crimson text-white font-bold text-sm shadow-lg hover:opacity-95 transition">
+          Proceed to Round 2 (50 Questions) →
+        </button>
+        <button onclick="navigateTo('results')" class="py-3.5 px-5 rounded-xl border border-slate-300 text-slate-700 font-bold text-sm hover:bg-slate-50 transition">
+          View Final Results
+        </button>
+      </div>
+      <div>
+        <button onclick="navigateTo('home')" class="text-xs font-semibold text-slate-500 hover:text-slate-800 underline">
+          Return to Home Dashboard
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. THANK YOU & DATA RECORDED CONFIRMATION VIEW ==================== -->
+  <section id="thankyou-view" class="hidden flex-1 max-w-2xl w-full mx-auto px-4 sm:px-6 py-12 flex items-center fade-in">
+    <div class="bg-white rounded-3xl border border-slate-200 p-8 sm:p-10 shadow-xl text-center w-full space-y-6">
+      <div class="w-20 h-20 rounded-full bg-gradient-to-br from-nepal-crimson to-nepal-blue text-white flex items-center justify-center mx-auto shadow-lg text-3xl">
+        🙏
+      </div>
+
+      <div class="space-y-3">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-blue-50 text-nepal-blue text-xs font-extrabold uppercase tracking-wider">
+          Survey Complete • Data Recorded Successfully
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Dhanyabad! Thank You for Your Voice</h2>
+        <blockquote id="thankyou-quote" class="italic text-slate-700 bg-amber-50/80 border-l-4 border-amber-400 p-4 rounded-r-2xl text-sm sm:text-base text-left">
+          "Every honest answer from a citizen turns everyday experiences into meaningful insight for Nepal's future. Thank you for dedicating your time to strengthen public research."
+        </blockquote>
+      </div>
+
+      <!-- Submission Receipt -->
+      <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 grid grid-cols-2 gap-3 text-left text-xs">
+        <div>
+          <span class="text-slate-500 block">Participant</span>
+          <span id="receipt-user" class="font-bold text-slate-900 text-sm">Aarav Sharma</span>
+        </div>
+        <div>
+          <span class="text-slate-500 block">Survey Completed</span>
+          <span id="receipt-survey" class="font-bold text-slate-900 text-sm">Social Media (Round 2)</span>
+        </div>
+        <div>
+          <span class="text-slate-500 block">Questions Recorded</span>
+          <span id="receipt-count" class="font-bold text-emerald-600 text-sm">50 Questions Verified</span>
+        </div>
+        <div>
+          <span class="text-slate-500 block">Database Status</span>
+          <span class="font-bold text-nepal-blue text-sm">Merged into Final Results ✓</span>
+        </div>
+      </div>
+
+      <div class="pt-2 flex flex-col sm:flex-row gap-3">
+        <button onclick="navigateTo('results')" class="flex-1 py-4 px-6 rounded-xl bg-gradient-to-r from-nepal-blue to-nepal-crimson text-white font-extrabold text-sm shadow-lg hover:opacity-95 transition">
+          Enter Final Results Page (View Vote %) →
+        </button>
+        <button onclick="navigateTo('home')" class="py-4 px-5 rounded-xl border border-slate-300 text-slate-700 font-bold text-sm hover:bg-slate-50 transition">
+          Back to Home
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. FINAL RESULTS & VOTE PERCENTAGE ANALYTICS VIEW ==================== -->
+  <section id="results-view" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 fade-in">
+    <!-- Results Top Banner -->
+    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold mb-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            Live Recorded Research Dataset
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Final Survey Results & Vote Percentages</h1>
+          <p class="text-sm text-slate-600 mt-1">
+            Showing aggregated responses from all participants with the <span class="font-bold text-emerald-700">Highest Voted Answer (%)</span> highlighted for every question.
+          </p>
+        </div>
+        <button onclick="navigateTo('home')" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition">
+          ← Take Another Survey
+        </button>
+      </div>
+
+      <!-- Category & Round Filter Controls -->
+      <div class="mt-6 pt-5 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <!-- Category Tabs -->
+        <div class="flex flex-wrap gap-2" id="results-category-tabs">
+          <button onclick="setResultsCategory('social')" data-cat="social" class="res-cat-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-nepal-blue text-white shadow-sm transition">
+            📱 Social Media
+          </button>
+          <button onclick="setResultsCategory('junkfood')" data-cat="junkfood" class="res-cat-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            🍜 Junk Food Habits
+          </button>
+          <button onclick="setResultsCategory('politics')" data-cat="politics" class="res-cat-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            🏛️ Political Issues in Nepal
+          </button>
+        </div>
+
+        <!-- Round Switch & Search -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex p-1 bg-slate-100 rounded-xl">
+            <button onclick="setResultsRound(1)" id="res-round-1-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition">
+              Round 1 (35 Qs)
+            </button>
+            <button onclick="setResultsRound(2)" id="res-round-2-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+              Round 2 (50 Qs)
+            </button>
+          </div>
+          <input id="results-search" type="text" oninput="renderResultsList()" placeholder="Filter questions..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-nepal-blue w-44 sm:w-56" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Question Cards List -->
+    <div id="results-list-container" class="space-y-4">
+      <!-- Populated dynamically with vote percentages & top-voted highlights -->
+    </div>
+  </section>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC & QUESTION BANK ==================== -->
+  <script>
+    /*************************************************************************
+     * 1. COMPLETE QUESTION BANK (3 CATEGORIES x [35 ROUND 1 + 50 ROUND 2])
+     *************************************************************************/
+    const SURVEY_META = {
+      social: {
+        id: 'social',
+        title: 'Social Media & Daily Response in Nepal',
+        shortTitle: 'Social Media',
+        icon: '📱',
+        accent: 'from-blue-600 to-indigo-700',
+        badgeBg: 'bg-blue-50 text-blue-700',
+        description: 'Examines daily screen time, platform preferences (Facebook, TikTok, Instagram, YouTube), misinformation verification, and mental wellbeing among Nepalis.'
+      },
+      junkfood: {
+        id: 'junkfood',
+        title: 'Junk Food & Dietary Habits in Nepal',
+        shortTitle: 'Junk Food',
+        icon: '🍜',
+        accent: 'from-amber-500 to-rose-600',
+        badgeBg: 'bg-amber-50 text-amber-800',
+        description: 'Investigates consumption of instant noodles (Chauchau), packaged snacks, street food, sugary drinks, health awareness, and school/college nutrition.'
+      },
+      politics: {
+        id: 'politics',
+        title: 'Political Issues & Civic Perspectives in Nepal',
+        shortTitle: 'Political Issues',
+        icon: '🏛️',
+        accent: 'from-nepal-crimson to-nepal-blue',
+        badgeBg: 'bg-rose-50 text-rose-700',
+        description: 'Captures citizen views on governance, youth migration, corruption control, federalism, public services, and Nepal’s economic priorities.'
+      }
+    };
+
+    // Core authentic questions for all 3 categories (Round 1: 35 Qs, Round 2: 50 Qs)
+    const RAW_QUESTIONS = {
+      social: {
+        round1: [
+          { q: "How many hours do you spend on social media on an average day?", opts: ["Less than 1 hour", "1 to 3 hours", "3 to 5 hours", "More than 5 hours"] },
+          { q: "Which social media platform do you open first after waking up?", opts: ["Facebook / Messenger", "TikTok", "Instagram", "YouTube"] },
+          { q: "What is your primary reason for using social media daily?", opts: ["Staying connected with friends and family", "Entertainment and short-form videos", "Following daily news and current events", "Educational or skill-building content"] },
+          { q: "How often do you check your phone notifications without a specific reason?", opts: ["Every few minutes", "Once or twice an hour", "A few times a day", "Rarely / Notifications are turned off"] },
+          { q: "Which internet connection do you rely on most for social media in Nepal?", opts: ["Home/Office Fiber Wi-Fi", "Mobile Data (Ncell / NTC)", "Both equally", "Public or college Wi-Fi"] },
+          { q: "At what time of day is your social media usage highest?", opts: ["Early morning (6 AM – 10 AM)", "Afternoon (12 PM – 4 PM)", "Evening (5 PM – 9 PM)", "Late night (after 9 PM)"] },
+          { q: "How often do you post original photos, videos, or status updates?", opts: ["Daily", "A few times a week", "Once or twice a month", "Almost never (mostly a passive viewer)"] },
+          { q: "Which type of video content holds your attention the longest?", opts: ["Short vertical clips (Reels / TikTok / Shorts)", "Medium-length vlogs or comedy sketches (5–15 mins)", "Long-form podcasts, interviews, or documentaries", "Live streams"] },
+          { q: "How do you primarily communicate with relatives living abroad?", opts: ["Facebook Messenger", "Viber", "WhatsApp", "Instagram Direct Messages"] },
+          { q: "What happens when you watch short-form videos (TikTok/Reels)?", opts: ["I stop after 10–15 minutes as planned", "I often lose track of time and scroll for over an hour", "I only watch links sent by friends", "I avoid short-form video platforms"] },
+          { q: "Do you use social media while eating meals?", opts: ["Always", "Frequently", "Occasionally", "Never"] },
+          { q: "How do you discover new Nepali music or movies?", opts: ["Viral clips on TikTok or Instagram Reels", "YouTube trending or recommendations", "Posts shared by friends on Facebook", "Traditional TV, radio, or cinema posters"] },
+          { q: "How many active social media accounts do you currently maintain?", opts: ["1 to 2", "3 to 4", "5 to 6", "More than 6"] },
+          { q: "Have you ever purchased a product directly through a social media page (Instagram/Facebook/TikTok)?", opts: ["Yes, frequently", "Yes, a few times", "Once, and I was unsatisfied", "Never"] },
+          { q: "What language do you most commonly use when commenting or posting online?", opts: ["Romanized Nepali (Nepali written in English letters)", "English", "Devanagari script (नेपाली)", "A mix of English and Romanized Nepali"] },
+          { q: "How do you usually react to posts you enjoy?", opts: ["Leave a quick like or reaction emoji", "Write a comment", "Share it to my story or with friends", "Just watch/read without interacting"] },
+          { q: "Which Nepali content niche do you follow the most?", opts: ["News and current affairs", "Comedy, memes, and entertainment", "Travel, food, and lifestyle vlogs", "Tech, finance, and educational tutorials"] },
+          { q: "How often do you check social media right before going to sleep?", opts: ["Every single night", "Most nights of the week", "Only on weekends/holidays", "Never"] },
+          { q: "What is your main frustration with Nepali social media feeds right now?", opts: ["Too much clickbait and fake news", "Excessive advertisements and sponsored posts", "Negativity, hate comments, and online bullying", "Repetitive trend copying"] },
+          { q: "Do you follow local Nepali influencers or content creators?", opts: ["Yes, many of them", "Only a select few I genuinely trust", "Rarely", "Not at all"] },
+          { q: "How do you use YouTube on a daily basis?", opts: ["Primarily for music and background audio", "For tutorials, exam prep, or learning skills", "For news, podcasts, and talk shows", "For gaming and entertainment vlogs"] },
+          { q: "Have you ever used LinkedIn for career or academic networking?", opts: ["Yes, I check it regularly", "I have an account but rarely update it", "I plan to create one soon", "No, I don't use LinkedIn"] },
+          { q: "When a trending challenge or meme goes viral in Nepal, what do you do?", opts: ["Create my own version of it", "Share the funniest ones with friends", "Watch them silently", "Ignore trends completely"] },
+          { q: "How often do you clear or organize your following/friends list?", opts: ["Every few months", "Once a year", "Only when someone bothers me", "Never"] },
+          { q: "Do you keep your main social media profile public or private?", opts: ["Completely public", "Private (friends/followers only)", "Some accounts public, some private", "I use an anonymous/pseudonym account"] },
+          { q: "How often do you use social media during class or work hours?", opts: ["Very frequently", "Only during short breaks", "Only for work/study-related messages", "Never"] },
+          { q: "What motivates you most to share a post on your personal story/feed?", opts: ["Raising awareness about an important social issue", "Sharing personal milestones or travel moments", "Humor and relatable memes", "Supporting a friend's business or creative work"] },
+          { q: "How do you feel when your mobile data runs out or Wi-Fi disconnects?", opts: ["Anxious or restless until it reconnects", "Mildly bored, so I find something offline to do", "Relieved to have a quiet break", "Unbothered"] },
+          { q: "Do you use screen-time limiters or digital wellbeing apps?", opts: ["Yes, actively every day", "I set them up once, but usually ignore the alerts", "No, I manage my time manually", "I didn't know my phone had this feature"] },
+          { q: "Which feature do you use most on Instagram or Facebook?", opts: ["Scrolling the main feed", "Watching and posting 24-hour Stories", "Direct Messaging (DMs)", "Exploring Groups or Marketplace"] },
+          { q: "How often do you watch live streams (gaming, news, or Q&A) on social media?", opts: ["Daily", "A few times a week", "Only during major events (sports, elections, breaking news)", "Never"] },
+          { q: "Do you prefer getting breaking news from traditional news portals or social media pages?", opts: ["Official news websites/TV channels", "Verified news pages on Facebook/YouTube", "Independent citizen journalists and meme pages", "Word of mouth from friends/family"] },
+          { q: "How has your daily social media usage changed over the past year?", opts: ["Increased significantly", "Increased slightly", "Stayed about the same", "Decreased"] },
+          { q: "What do you usually do when you see an argument in a Nepali comment section?", opts: ["Jump in and share my opinion", "Read the comments for entertainment without replying", "Scroll past immediately", "Report offensive comments"] },
+          { q: "Would you describe your current daily social media habit as healthy?", opts: ["Yes, completely balanced", "Mostly healthy, though I occasionally scroll too long", "No, I feel I spend way too much time online", "I am actively trying to cut down"] }
+        ],
+        round2: [
+          { q: "How frequently do you verify news you read on Facebook or TikTok before believing it?", opts: ["Always check multiple trusted sources", "Sometimes, if the headline sounds extreme", "Rarely, I usually trust popular pages", "Never"] },
+          { q: "Have you ever shared a post that you later discovered was fake news or edited?", opts: ["Yes, and I deleted/corrected it immediately", "Yes, once or twice", "No, I am very careful before sharing", "Not sure"] },
+          { q: "How does scrolling through peers' lifestyle and travel posts affect your mood?", opts: ["Inspires and motivates me", "Makes me feel neutral", "Occasionally triggers comparison or self-doubt", "Makes me feel left out or stressed"] },
+          { q: "Do you feel pressured to maintain a certain image or aesthetic on your social media profiles?", opts: ["Yes, strongly", "Somewhat, especially for profile pictures", "Very little", "Not at all"] },
+          { q: "How has social media affected your real-life, face-to-face conversations with family at home?", opts: ["No negative impact; we talk plenty", "Slightly reduced our daily conversation time", "Significantly reduced family interaction", "Improved it because we share funny videos together"] },
+          { q: "What is your opinion on government regulation or temporary bans on social media platforms in Nepal?", opts: ["Necessary to curb misinformation and cybercrime", "Acceptable only if platforms refuse to register locally", "Harmful to free speech and digital businesses", "Unnecessary; users should self-regulate"] },
+          { q: "Have you or someone you know experienced online harassment, trolling, or cyberbullying in Nepal?", opts: ["Yes, personally experienced it", "Yes, witnessed it happen to a close friend/family member", "Only seen it happen to public figures", "Never"] },
+          { q: "How confident are you in identifying AI-generated images, deepfakes, or manipulated videos online?", opts: ["Very confident", "Moderately confident", "Sometimes fooled by realistic edits", "Not confident at all"] },
+          { q: "Do you read privacy policies or check app permissions before signing up on new platforms?", opts: ["Always", "Sometimes", "Rarely", "Never"] },
+          { q: "Have you enabled Two-Factor Authentication (2FA) on your primary social media accounts?", opts: ["Yes, on all accounts", "Only on my main account", "No, I haven't set it up", "I don't know what 2FA is"] },
+          { q: "How has social media influenced your sleep schedule?", opts: ["Delays my bedtime by more than an hour regularly", "Occasionally keeps me awake later than planned", "Helps me unwind and fall asleep faster", "Has zero effect on my sleep"] },
+          { q: "Do you feel FOMO (Fear Of Missing Out) when you take a break from social media for a few days?", opts: ["Yes, I feel disconnected from everything", "Slightly, especially regarding friends' updates", "Barely", "Not at all; I enjoy the peace"] },
+          { q: "How effective do you think social media campaigns in Nepal are at driving real-world social change?", opts: ["Very effective for raising awareness and funds", "Effective only when backed by offline action", "Mostly 'slacktivism' that fades within days", "Ineffective"] },
+          { q: "When you receive a friend request or message from an unknown profile, what is your typical action?", opts: ["Ignore or delete immediately", "Check mutual friends and profile history first", "Accept out of curiosity", "Block suspicious accounts right away"] },
+          { q: "How much has social media impacted your attention span while reading books or studying?", opts: ["Noticeably harder to focus for long periods", "Slightly distracted by urge to check phone", "No noticeable change", "Actually helped me find better study resources"] },
+          { q: "Do you think Nepali youth rely too heavily on social media influencers for life and financial advice?", opts: ["Yes, strongly agree", "Somewhat agree", "Neutral", "Disagree; most viewers watch purely for entertainment"] },
+          { q: "How do you feel about parents posting photos and videos of young children publicly on social media?", opts: ["Completely fine as long as it's innocent", "Acceptable only on private accounts", "Unsafe due to privacy and digital footprint risks", "No strong opinion"] },
+          { q: "Have you ever encountered financial scams, fake lottery messages, or phishing links on Nepali social media?", opts: ["Yes, multiple times", "Yes, once or twice", "Heard about them, never received one", "Never"] },
+          { q: "How does reading negative news or tragic events on social media daily affect your mental wellbeing?", opts: ["Causes noticeable stress or anxiety", "Makes me feel sad temporarily", "I try to mute or skip distressing content", "Doesn't affect me emotionally"] },
+          { q: "Do you believe social media algorithms trap users in 'echo chambers' where they only see opinions they agree with?", opts: ["Yes, definitely", "To some extent", "Rarely", "No, I see diverse viewpoints daily"] },
+          { q: "How has social media changed the way Nepali festivals (Dashain, Tihar, Teej, etc.) are celebrated?", opts: ["Added fun new ways to share memories globally", "Made celebrations feel more performative for photos/videos", "Both positive connection and show-off pressure", "Hasn't changed how my family celebrates"] },
+          { q: "Would you support mandatory digital literacy and online safety classes in Nepali high schools?", opts: ["Strongly support", "Support", "Neutral", "Unnecessary"] },
+          { q: "How often do you edit or apply filters to your photos before posting them?", opts: ["Always", "Frequently", "Only minor lighting/color adjustments", "Never; I post raw photos"] },
+          { q: "What is your biggest concern regarding personal data privacy on social media?", opts: ["Account hacking and identity theft", "Apps tracking my location and search history for ads", "Personal photos being misused or leaked", "I am not particularly concerned about data privacy"] },
+          { q: "Have you ever met a close friend or business partner in real life whom you first connected with on social media?", opts: ["Yes, multiple times", "Yes, once or twice", "No, I keep online and offline circles separate", "No, and I wouldn't feel comfortable doing so"] },
+          { q: "How do you handle toxic or overly negative accounts in your feed?", opts: ["Unfollow or block them immediately", "Mute them quietly", "Keep following out of curiosity", "Confront them in the comments"] },
+          { q: "Do you think social media has helped preserve or weaken local Nepali languages and dialects?", opts: ["Helped preserve them through regional creators", "Weakened them due to English/Hindi dominance", "Both effects are happening simultaneously", "No major impact"] },
+          { q: "How often do you feel genuinely happier after a 30-minute social media session?", opts: ["Almost always", "About half the time", "Rarely", "Almost never"] },
+          { q: "What role does social media play in small business growth in Nepal today?", opts: ["Essential—it is the best low-cost marketing tool", "Helpful, though crowded with competitors", "Useful only for fashion, food, and lifestyle brands", "Overrated compared to traditional word-of-mouth"] },
+          { q: "How comfortable are you expressing unpopular personal opinions on your main social media account?", opts: ["Very comfortable", "Somewhat comfortable depending on the topic", "Hesitant due to fear of backlash or judgment", "Never post personal opinions publicly"] },
+          { q: "Do you think comment sections on Nepali public pages reflect actual public opinion in Nepal?", opts: ["Yes, accurately", "Partially, though skewed toward younger users", "No, they are dominated by loud minorities and bots", "Hard to tell"] },
+          { q: "Have you ever taken a deliberate 'digital detox' (staying off social media for 7+ days)?", opts: ["Yes, and it felt great", "Yes, during exams or travel", "Tried, but lasted only a day or two", "Never tried"] },
+          { q: "How often do advertisements on Instagram/Facebook feel eerily accurate to things you recently talked about?", opts: ["Very frequently", "Occasionally", "Rarely", "I use ad-blockers or ignore ads"] },
+          { q: "Do you think online cancel culture or public shaming in Nepal goes too far?", opts: ["Yes, people rush to judge before knowing full facts", "Sometimes necessary when authorities fail to act", "Depends entirely on the severity of the issue", "It rarely has lasting real-world impact"] },
+          { q: "How has social media influenced your spending habits?", opts: ["Led me to buy things I didn't actually need", "Helped me find better deals and compare prices", "Motivated me to save and invest smarter", "No effect on my spending"] },
+          { q: "If you had to keep only ONE social media platform for the next year, which would it be?", opts: ["YouTube", "Facebook / Messenger", "Instagram", "WhatsApp / Viber"] },
+          { q: "How reliable is social media for getting accurate health and medical advice?", opts: ["Reliable if posted by verified doctors", "Somewhat helpful for general fitness tips", "Risky due to unverified home remedies and myths", "Completely unreliable; always consult a doctor in person"] },
+          { q: "Do you feel safe reporting cybercrime or online harassment to authorities in Nepal?", opts: ["Yes, I know the reporting process and trust it", "Somewhat, though I worry it takes too long", "Hesitant due to lack of privacy or awareness", "No, I wouldn't know where to start"] },
+          { q: "How often do you compare your career or academic progress with peers on LinkedIn/Instagram?", opts: ["Frequently", "Occasionally", "Rarely", "Never"] },
+          { q: "What is the healthiest way to consume news on social media?", opts: ["Following 2–3 credible journalism outlets only", "Checking news once a day instead of constantly", "Verifying viral claims before reacting", "All of the above"] },
+          { q: "Do you think social media has increased empathy or polarization among Nepalis?", opts: ["Increased empathy during crises and fundraisers", "Increased polarization and division in debates", "Equally both depending on the topic", "Neither"] },
+          { q: "How often do you use social media to learn a practical skill (coding, cooking, languages, design)?", opts: ["Almost every day", "A few times a week", "Occasionally", "Never"] },
+          { q: "Should social media platforms verify the real identity of users to reduce fake accounts?", opts: ["Yes, mandatory ID verification for all accounts", "Optional verification badges are enough", "No, anonymity is important for whistleblowers and privacy", "Unsure"] },
+          { q: "When hanging out with friends in a café or restaurant, how often is everyone looking at their phones?", opts: ["Almost the entire time", "Frequently, between conversations", "Rarely, we keep phones away", "Only to take group photos"] },
+          { q: "How much control do you feel you have over what appears on your social media feed?", opts: ["High control—I actively curate my feed", "Moderate control", "Very little control—the algorithm decides everything", "No control"] },
+          { q: "Has social media ever helped you during an emergency (blood donation, lost item, urgent info)?", opts: ["Yes, directly helped me or my family", "Yes, I helped someone else through a post", "Seen it work for others, never needed it myself", "No"] },
+          { q: "What age do you think is appropriate for teenagers in Nepal to get their first personal social media account?", opts: ["13 to 15 years old (with parental guidance)", "16 to 17 years old", "18 years and older", "Whenever they get their own smartphone"] },
+          { q: "How often do you feel exhausted or mentally drained after scrolling social media?", opts: ["Very often", "Sometimes", "Rarely", "Never"] },
+          { q: "If social media disappeared globally tomorrow, how would your daily life change after one month?", opts: ["I would be much more productive and focused", "I would feel isolated from distant friends and news", "My work or studies would suffer significantly", "Life would feel calmer and more present"] },
+          { q: "Overall, how would you rate the net impact of social media on Nepali society today?", opts: ["Mostly positive", "Equally positive and negative", "Mostly negative", "Too early to tell"] }
+        ]
+      },
+      junkfood: {
+        round1: [
+          { q: "How many days a week do you consume packaged junk food (instant noodles, chips, biscuits, cheese balls)?", opts: ["Every single day", "4 to 6 days a week", "1 to 3 days a week", "Rarely or never"] },
+          { q: "Which type of junk food do you consume most frequently in Nepal?", opts: ["Instant noodles (Wai Wai, Rara, Rum Pum, 2PM)", "Packaged chips, kurkure, and cheese balls", "Street snacks (Chatpate, Panipuri, Samosa, Pakoda)", "Fast food (Burgers, Pizza, Fried Chicken, Momo)"] },
+          { q: "How do you usually eat instant noodles (Chauchau)?", opts: ["Raw / dry straight from the packet with seasoning", "Cooked as soup noodles", "Mixed into Chatpate or Wai Wai Sadeko", "I rarely eat instant noodles"] },
+          { q: "At what time of day do you crave or eat junk food the most?", opts: ["Morning (as a quick breakfast replacement)", "Afternoon / Tiffin time (2 PM – 5 PM)", "Evening / Dinner replacement", "Late night while studying, working, or watching shows"] },
+          { q: "What is your primary reason for choosing junk food over home-cooked meals?", opts: ["Better taste and spiciness", "Saves time and requires no cooking", "Easily available at nearby shops/canteens", "Affordable compared to full restaurant meals"] },
+          { q: "How often do you drink sugary carbonated sodas (Coke, Fanta, Sprite, Dew) or packaged juices?", opts: ["Daily", "3 to 5 times a week", "Once or twice a week", "Rarely or never"] },
+          { q: "How much money do you spend on junk food and snacks per week on average?", opts: ["Less than Rs. 200", "Rs. 200 to Rs. 500", "Rs. 500 to Rs. 1,000", "More than Rs. 1,000"] },
+          { q: "How often do you eat street food such as Panipuri, Chatpate, or Sekuwa/Sausage?", opts: ["Almost every day", "2 to 3 times a week", "A few times a month", "Almost never due to hygiene concerns"] },
+          { q: "What usually accompanies your afternoon tea or coffee?", opts: ["Packaged biscuits, cookies, or cream puffs", "Bakery items (doughnuts, patties, pastries)", "Traditional snacks (Chiura, Bhuteko Makai, Sel Roti)", "Nothing / I drink tea alone"] },
+          { q: "How frequently do you order fast food through delivery apps (Pathao Food, Foodmandu, Bhojdeals)?", opts: ["Several times a week", "Once a week", "Once or twice a month", "Never"] },
+          { q: "Do you ever skip a proper Dal-Bhat or home-cooked meal because you ate junk food earlier?", opts: ["Very frequently", "Sometimes", "Rarely", "Never"] },
+          { q: "Which flavor profile attracts you most when buying snacks?", opts: ["Extra spicy and tangy (Achar/Masala flavors)", "Salty and savory (Cheese, salted chips)", "Sweet and sugary (Chocolates, cakes, ice cream)", "Deep-fried and crunchy"] },
+          { q: "How close is the nearest shop selling packaged junk food to your home or school/office?", opts: ["Within a 1-minute walk", "2 to 5 minutes away", "5 to 15 minutes away", "More than 15 minutes away"] },
+          { q: "Do you eat junk food while watching TV, YouTube, or scrolling social media?", opts: ["Almost always", "Frequently", "Occasionally", "Never"] },
+          { q: "How often do you consume energy drinks (Red Bull, Sting, Xtreme, etc.)?", opts: ["Daily", "A few times a week", "Only during exams, travel, or late-night work", "Never"] },
+          { q: "When traveling by bus or microbus in Nepal, what is your go-to travel snack?", opts: ["Packaged chips, noodles, or biscuits", "Cold drinks and chocolates", "Fruits or homemade snacks", "I avoid eating while traveling"] },
+          { q: "Who influences your junk food choices the most?", opts: ["Friends and classmates/colleagues", "Social media food vloggers and advertisements", "Family members buying snacks for the house", "My own personal cravings"] },
+          { q: "How often do you eat deep-fried local snacks (Samosa, Puri Tarkari, Jeri, Swari) from local hotels?", opts: ["Almost every morning/afternoon", "2 to 3 times a week", "A few times a month", "Rarely or never"] },
+          { q: "Do you check the expiry date before buying packaged snacks at a local pasal?", opts: ["Always", "Usually, for dairy or bakery items", "Rarely", "Never"] },
+          { q: "How often do you eat processed frozen meats (chicken sausages, nuggets, salami)?", opts: ["3 or more times a week", "Once or twice a week", "Once or twice a month", "Never / I am vegetarian"] },
+          { q: "What kind of lunch/tiffin did you most commonly have during school or college?", opts: ["Homemade tiffin (Roti, fried rice, fruits)", "Canteen fast food (Chowmein, Momo, Samosa)", "Packaged snacks from outside shops", "Skipped tiffin most days"] },
+          { q: "When hanging out with friends, how often does the meetup revolve around eating fast food?", opts: ["Almost every time", "More than half the time", "Occasionally", "Rarely; we prefer other activities"] },
+          { q: "How many servings of fresh fruits or raw vegetables do you eat on a typical day?", opts: ["3 or more servings", "1 to 2 servings", "Less than 1 serving (only a few days a week)", "Almost none"] },
+          { q: "Do you keep a stock of instant noodles, biscuits, or chocolates in your room or kitchen?", opts: ["Yes, always stocked up", "Occasionally", "Only for guests or emergencies", "Never"] },
+          { q: "Which meal of the day is hardest for you to eat healthy?", opts: ["Breakfast", "Afternoon snack / Tiffin", "Dinner", "Late-night cravings"] },
+          { q: "How often do you consume packaged chocolates, candies, or sweet bakery items?", opts: ["Daily", "3 to 5 times a week", "Once or twice a week", "Rarely or never"] },
+          { q: "If a healthy traditional snack (roasted soybeans/Bhatmas, Chiura, or fresh fruit) is next to chips, which do you pick?", opts: ["Always the healthy traditional snack", "Usually the healthy option, unless craving junk food", "Usually the packaged chips", "Always the packaged chips"] },
+          { q: "How do you feel physically right after eating a heavy fast-food or junk-food meal?", opts: ["Satisfied and energetic", "Bloated, sleepy, or sluggish", "Guilty about eating unhealthily", "Thirsty or experiencing mild acidity"] },
+          { q: "Has your junk food intake increased or decreased over the past two years?", opts: ["Increased significantly", "Increased slightly", "Stayed the same", "Decreased because I'm trying to eat healthier"] },
+          { q: "How often do you drink plain water compared to sugary drinks throughout the day?", opts: ["Almost exclusively plain water", "Mostly water, with 1 sugary drink", "Equal amounts of water and sugary/caffeinated drinks", "More sugary drinks/tea than plain water"] },
+          { q: "Do you consume spicy packaged snacks (Lays, Kurkure, spicy noodles) even when you have an empty stomach?", opts: ["Yes, frequently", "Occasionally", "Rarely", "Never"] },
+          { q: "What motivates you to buy a newly launched snack brand in Nepal?", opts: ["Seeing it promoted on TikTok/Instagram", "Attractive packaging on the shop shelf", "Recommendation from a friend", "Promotional discounts or freebies inside"] },
+          { q: "How often do children or younger siblings in your household eat packaged junk food?", opts: ["Daily", "Several times a week", "Only on weekends/occasions", "Strictly limited at home"] },
+          { q: "Do you associate junk food with stress relief during exams or busy workdays?", opts: ["Yes, I eat much more junk food when stressed", "Somewhat", "No, I lose my appetite when stressed", "I eat normally regardless of stress"] },
+          { q: "How would you rate your overall daily diet right now?", opts: ["Very healthy and home-cooked", "Balanced (mostly home food with occasional snacks)", "Moderately unhealthy (too much fast/packaged food)", "Very unhealthy; I rely heavily on junk food"] }
+        ],
+        round2: [
+          { q: "Do you read the nutrition label (calories, sodium, sugar, trans fat) on packaged foods before buying?", opts: ["Always", "Sometimes", "Rarely", "Never"] },
+          { q: "Are you aware of the daily recommended limit for sodium (salt) and added sugar in packaged snacks?", opts: ["Yes, I actively track them", "I know high salt/sugar is bad, though not exact limits", "Vaguely aware", "Not aware at all"] },
+          { q: "Which health issue do you associate most directly with frequent consumption of instant noodles and salty snacks?", opts: ["High blood pressure and kidney strain", "Acidity, gastritis, and digestive issues", "Weight gain and fatigue", "All of the above"] },
+          { q: "Have you or a family member experienced gastritis, acidity, or weight issues linked to eating habits?", opts: ["Yes, personally experienced it", "Yes, a close family member has", "Not yet, though I worry about it", "No"] },
+          { q: "How effective do you think Nepal's ban on junk food in community/public schools has been in practice?", opts: ["Very effective where strictly monitored", "Partially effective—banned inside, sold outside gate", "Mostly ignored in practice", "I wasn't aware of this rule"] },
+          { q: "Should private schools and colleges in Nepal also strictly ban packaged junk food from their canteens?", opts: ["Yes, strongly agree", "Yes, but provide affordable healthy alternatives first", "No, older students should choose for themselves", "Unsure"] },
+          { q: "Do you think celebrity and influencer endorsements of sugary drinks and instant noodles in Nepal mislead youth?", opts: ["Yes, strongly—they make unhealthy food look glamorous", "Somewhat, especially for younger children", "No, people buy snacks regardless of ads", "Neutral"] },
+          { q: "Would color-coded warning labels (red/green traffic-light stickers for salt/sugar/fat) change your buying habits?", opts: ["Yes, I would avoid products with red warning labels", "It would make me think twice and buy less often", "Probably not, if it tastes good", "I wouldn't pay attention to the label"] },
+          { q: "How often do you notice street food vendors in your area reusing dark, over-heated cooking oil?", opts: ["Very frequently", "Occasionally", "Rarely", "I never pay attention to the oil used"] },
+          { q: "What is the biggest barrier preventing Nepalis from eating healthy traditional snacks every day?", opts: ["Preparation time compared to tearing open a packet", "Higher cost of fresh fruits, nuts, and dairy", "Aggressive marketing and ubiquity of packaged snacks", "Taste preference for artificial spices and MSG"] },
+          { q: "Do you think increasing taxes on sugary sodas and ultra-processed junk food in Nepal would reduce consumption?", opts: ["Yes, higher prices would discourage daily buying", "Only if the tax money subsidizes healthy local foods", "No, people would still buy them anyway", "Unfair to low-income consumers"] },
+          { q: "How has the rise of food vloggers on TikTok and YouTube affected eating habits in Nepali cities?", opts: ["Encouraged overeating and unhealthy street-food trends", "Helped people discover great local eateries", "Both positive discovery and unhealthy binge-eating", "Minimal impact on my personal habits"] },
+          { q: "When parents give children money (Khaja kharcha) instead of packing homemade tiffin, what usually happens?", opts: ["Children almost always buy junk food", "Children buy a mix of canteen food and snacks", "Children save the money and skip eating", "Depends on the child's age"] },
+          { q: "How concerned are you about artificial food coloring and preservatives in local sweets and packaged foods?", opts: ["Extremely concerned", "Moderately concerned", "Slightly concerned", "Not concerned at all"] },
+          { q: "Do you think traditional Nepali Dal-Bhat-Tarkari is healthier than modern urban fast-food diets?", opts: ["Much healthier, as long as portion sizes are balanced", "Healthier, though sometimes too heavy in white rice/carbs", "About the same", "Modern diets have more protein and variety"] },
+          { q: "Have you ever successfully quit or drastically reduced junk food for more than a month?", opts: ["Yes, and I maintained the healthier habit", "Yes, temporarily, before slipping back into old habits", "Tried several times, couldn't last more than a week", "Never tried"] },
+          { q: "What happens to your skin, energy levels, or digestion when you avoid junk food for two weeks?", opts: ["Noticeably clearer skin and better energy", "Better digestion and less bloating", "No noticeable difference", "I haven't gone two weeks without junk food recently"] },
+          { q: "Should the Nepali government restrict junk food advertisements aimed at children on TV and YouTube?", opts: ["Yes, strictly restrict them", "Require clear health disclaimers on ads", "No, parents should control what kids watch and eat", "Unnecessary"] },
+          { q: "How trustworthy do you find food hygiene inspections by local municipalities and authorities in Nepal?", opts: ["Very trustworthy—they keep restaurants safe", "Somewhat helpful, though inspections happen only at festivals", "Too infrequent to make a real difference", "Not trustworthy at all"] },
+          { q: "Which replacement snack would you most realistically adopt instead of packaged chips/noodles?", opts: ["Roasted chickpeas (Chana) or soybeans (Bhatmas)", "Seasonal local fruits (bananas, apples, oranges)", "Boiled eggs, yogurt (Dahi), or nuts", "Homemade sandwiches or beaten rice (Chiura)"] },
+          { q: "Do you believe ultra-processed foods can be genuinely addictive like caffeine or nicotine?", opts: ["Yes, the combination of salt, sugar, and fat triggers cravings", "Somewhat habit-forming, though not a true addiction", "No, it's purely a matter of willpower", "Unsure"] },
+          { q: "How often do you buy 'family packs' or bulk multipacks of noodles and biscuits at supermarkets?", opts: ["Every grocery trip", "Occasionally", "Rarely", "Never"] },
+          { q: "In rural vs. urban Nepal, how do you see junk food consumption changing?", opts: ["Rural areas are rapidly catching up as snacks reach villages", "Still heavily concentrated in cities and towns", "Urban youth are now moving back toward organic/healthy food", "No major difference anymore"] },
+          { q: "When you eat out at a Nepali restaurant or café, how often do you check calorie or ingredient information?", opts: ["Always, if available", "Occasionally", "Rarely—most Nepali menus don't list nutrition info", "Never"] },
+          { q: "How much does peer pressure affect your food choices when eating in a group?", opts: ["A lot—I usually order whatever the group orders", "Slightly—I might share fries or drinks even if unplanned", "Very little—I order what I want", "Not at all"] },
+          { q: "Do you think gyms and fitness culture in Nepal are helping reduce junk food consumption among youth?", opts: ["Yes, more young people are tracking protein and whole foods", "Somewhat, though many gym-goers still eat junk food", "Only among a small urban group", "No noticeable impact"] },
+          { q: "What role does stress or lack of sleep play in your junk food cravings?", opts: ["Huge role—tiredness makes me crave sugar and fried food", "Moderate role", "Minor role", "No connection"] },
+          { q: "How do you feel about 'healthy' marketed packaged products (baked chips, digestive biscuits, fruit drinks)?", opts: ["Truly healthy alternatives", "Slightly better than regular junk food, though still processed", "Marketing tricks—often just as high in sugar or salt", "Never tried them"] },
+          { q: "If freshly prepared Nepali snacks (Kwati, Bara, Yomari, steamed corn) matched fast-food price/convenience, would you switch?", opts: ["Definitely yes", "Most of the time", "Occasionally, for variety", "Still prefer modern fast food"] },
+          { q: "How often do you drink packaged fruit juices (Real, Frooti, Slice) thinking they are healthier than soda?", opts: ["Frequently—I consider them a healthy choice", "Occasionally, though I know they contain lots of sugar", "Rarely", "Never; I prefer whole fruits"] },
+          { q: "Do you think hospitals and clinics in Nepal should ban sugary drinks and junk food from their premises?", opts: ["Yes, hospitals should model healthy nutrition", "Yes, except for basic visitor cafeterias", "No, visitors and staff need convenient options", "No opinion"] },
+          { q: "How educated do you feel about reading ingredient lists (palm oil, MSG, high-fructose corn syrup)?", opts: ["Very knowledgeable—I actively avoid harmful ingredients", "Somewhat aware of a few ingredients like palm oil and MSG", "Know very little about food additives", "Never read ingredient lists"] },
+          { q: "When someone in your family is sick, how strictly does your household avoid oily and packaged foods?", opts: ["Strictly avoided until full recovery", "Mostly avoided", "Slightly reduced", "No change in diet"] },
+          { q: "Do you think social media influencers should legally disclose paid sponsorships when reviewing food?", opts: ["Yes, mandatory disclosure is essential for honesty", "Helpful, though viewers should judge for themselves", "No, it's obvious when a post is an ad", "Unsure"] },
+          { q: "How has the availability of late-night food delivery changed your nighttime eating habits?", opts: ["Made me order unhealthy food late at night much more often", "Occasionally helpful when working late", "No impact—I don't order late at night", "Late-night delivery isn't available in my area"] },
+          { q: "Which age group in Nepal do you think is currently most vulnerable to junk food habits?", opts: ["School children (ages 6–14)", "Teenagers and college students (ages 15–22)", "Young working professionals (ages 23–35)", "All age groups equally"] },
+          { q: "How often do you cook or prepare your own healthy snacks at home?", opts: ["Almost every day", "A few times a week", "Rarely", "Never; I don't cook"] },
+          { q: "What is your view on serving packaged snacks and sodas at Nepali family gatherings, pujas, and birthdays?", opts: ["Normal hospitality—expected by guests", "Convenient, though we should include healthier items too", "Should be replaced with traditional homemade delicacies", "Doesn't matter as long as it's occasional"] },
+          { q: "Do you think schools in Nepal teach enough practical nutrition and cooking skills?", opts: ["Yes, well covered in health textbooks", "Covered theoretically, but lacks practical real-life habits", "Very little focus on practical nutrition", "Not taught at all"] },
+          { q: "How likely are you to choose a restaurant based on hygiene rating vs. taste/popularity?", opts: ["Hygiene is always my top priority", "I balance both hygiene and taste", "Taste and price matter most to me", "I rarely think about kitchen hygiene when eating out"] },
+          { q: "Have you ever experienced food poisoning or severe stomach upset after eating street food or fast food?", opts: ["Yes, multiple times", "Yes, once or twice", "Never, though I am cautious", "Never"] },
+          { q: "Do you think local Nepali grains (millet/Kodo, buckwheat/Phapar, barley) are undervalued due to processed food culture?", opts: ["Strongly agree—we are losing nutritious native foods", "Somewhat agree", "Neutral", "Disagree; modern foods are simply more practical"] },
+          { q: "How much would a 20% price drop on fresh fruits and vegetables increase your daily intake?", opts: ["Significantly—I would buy them much more often", "Moderately", "Slightly", "Price isn't the reason I don't eat more fruits/veggies"] },
+          { q: "When you buy snacks for younger children, what guides your choice?", opts: ["Nutritional value and low sugar/salt", "What the child asks for", "Price and convenience", "I avoid buying packaged snacks for children"] },
+          { q: "Do you track your daily food intake or calories using any mobile app?", opts: ["Yes, regularly", "Tried it in the past", "No, I eat intuitively", "Never heard of calorie-tracking apps"] },
+          { q: "How does drinking sugary beverages affect your appetite for real food?", opts: ["Fills me up so I skip nutritious meals", "Makes me crave more salty/fried food", "No noticeable effect", "I rarely drink sugary beverages"] },
+          { q: "What is the most effective way to reduce junk food consumption across Nepal?", opts: ["Strict school/college bans and public awareness campaigns", "Health warning labels and higher taxes on ultra-processed foods", "Promoting affordable, ready-to-eat healthy local alternatives", "All of the above combined"] },
+          { q: "If you had to give up ONE category of junk food permanently for better health, which would be hardest to quit?", opts: ["Instant noodles (Chauchau)", "Street food (Momo, Chatpate, Panipuri)", "Packaged chips, biscuits, and chocolates", "Sugary sodas and energy drinks"] },
+          { q: "How confident are you that you can maintain a healthier diet over the next 6 months?", opts: ["Very confident—I already have a plan", "Moderately confident", "Somewhat doubtful due to busy schedule/cravings", "Not planning to change my diet"] },
+          { q: "Overall, how serious a public health issue do you believe junk food consumption has become in Nepal?", opts: ["A major crisis requiring urgent action", "A growing problem that needs awareness", "A minor issue compared to other health challenges", "Not a serious issue"] }
+        ]
+      },
+      politics: {
+        round1: [
+          { q: "How closely do you follow daily political news and developments in Nepal?", opts: ["Very closely every single day", "A few times a week", "Only during major events, elections, or crises", "Rarely or never"] },
+          { q: "Where do you get most of your information about Nepali politics?", opts: ["Established online news portals (Onlinekhabar, Setopati, Kantipur)", "Social media clips, podcasts, and YouTube commentators", "Television news and radio broadcasts", "Discussions with family, friends, or community members"] },
+          { q: "What do you consider the single most urgent issue facing Nepal today?", opts: ["Unemployment and youth migration abroad", "Corruption and weak accountability in public institutions", "Inflation and rising cost of daily living", "Poor quality of public education and healthcare"] },
+          { q: "Did you vote in Nepal's most recent federal, provincial, or local elections?", opts: ["Yes, I voted", "No, I was abroad or away from my voting constituency", "No, I chose not to vote out of dissatisfaction", "I was not yet eligible to vote"] },
+          { q: "What factor influences your voting decision the most?", opts: ["The individual candidate's track record, education, and integrity", "The political party's ideology and national manifesto", "Local infrastructure and development promises for my area", "Family or community recommendations"] },
+          { q: "How satisfied are you with the overall performance of your local municipality or rural municipality (Gaupalika)?", opts: ["Very satisfied", "Moderately satisfied", "Dissatisfied", "Very dissatisfied"] },
+          { q: "How often do you discuss politics with friends, family, or coworkers?", opts: ["Almost every day", "A few times a week", "Only during major political controversies", "I actively avoid political discussions"] },
+          { q: "What is your view on the emergence of independent candidates and new political parties in Nepal?", opts: ["A healthy, necessary challenge to traditional parties", "Promising, though they still need stronger organizational experience", "Temporary hype that lacks long-term nationwide structure", "Unsure / Waiting to see long-term results"] },
+          { q: "How has frequent government instability and changing coalitions affected your confidence in Nepal's future?", opts: ["Severely damaged my optimism", "Made me somewhat skeptical of policy continuity", "Has little impact on my daily life or outlook", "I remain optimistic despite political shifts"] },
+          { q: "Have you ever attended a peaceful rally, civic town hall, or community development meeting?", opts: ["Yes, multiple times", "Yes, once or twice", "Never, though I would consider it for a good cause", "Never, and I have no interest"] },
+          { q: "How accessible and efficient do you find government administrative services (ward offices, passport, citizenship, license)?", opts: ["Smooth and efficient", "Improving slowly with digital systems, though still crowded", "Slow, bureaucratic, and frustrating", "Almost impossible without personal connections"] },
+          { q: "Do you think Nepali youth today are more politically aware than previous generations?", opts: ["Yes, much more informed and critical", "More vocal online, though less involved in grassroots work", "About the same", "Less interested in politics overall"] },
+          { q: "How do you feel about student politics (party-affiliated student unions) in Nepali colleges and universities?", opts: ["Important for protecting student rights and leadership training", "Helpful in theory, but currently disrupts academic calendars", "Should be completely banned from educational institutions", "Neutral"] },
+          { q: "Which infrastructure sector should receive the highest government budget priority?", opts: ["Roads, bridges, and reliable public transportation", "Hydropower and clean energy grids", "Digital infrastructure and high-speed internet nationwide", "Irrigation and agricultural modernization"] },
+          { q: "How concerned are you about the rate of Nepali youth leaving the country for study and employment?", opts: ["Extremely concerned—it is draining our workforce", "Moderately concerned, though remittances help the economy", "It is a natural global trend for better opportunities", "Not concerned"] },
+          { q: "Do you trust political opinion polls and surveys published in Nepali media?", opts: ["Yes, generally accurate", "Somewhat, depending on the research organization", "Skeptical—many feel biased toward specific parties", "Not at all"] },
+          { q: "How often do you read or verify official government policies or budgets before forming an opinion?", opts: ["Regularly read summaries or official documents", "Occasionally check highlights in news reports", "Rely mostly on social media reactions", "Never"] },
+          { q: "What role does social media play in shaping political opinions in Nepal today?", opts: ["Plays a decisive role in swaying young and urban voters", "Amplifies both truth and misinformation equally", "Mostly reinforces what people already believe", "Less influential than traditional grassroots campaigning"] },
+          { q: "Have you ever contacted a local representative (Ward Chair, Mayor, or MP) regarding a community issue?", opts: ["Yes, and the issue was addressed", "Yes, but received no meaningful response", "No, I don't know how to reach them effectively", "Never needed to"] },
+          { q: "How satisfied are you with the quality of public hospitals and government health insurance in Nepal?", opts: ["Satisfied", "Moderately satisfied, though overcrowding is an issue", "Dissatisfied due to lack of equipment and delays", "Very dissatisfied"] },
+          { q: "Do you believe Nepal's current education curriculum prepares students for real-world jobs and entrepreneurship?", opts: ["Yes, well aligned with modern needs", "Partially, though it needs more practical and technical focus", "No, it is overly theoretical and outdated", "Strongly needs a complete overhaul"] },
+          { q: "How transparent do you think local governments are about how public tax money is spent?", opts: ["Very transparent", "Somewhat transparent", "Rarely transparent", "Not transparent at all"] },
+          { q: "When a political scandal breaks in Nepal, what is your typical reaction?", opts: ["Follow the investigation closely hoping for accountability", "Feel frustrated because high-profile cases rarely end in punishment", "Share news/commentary on social media", "Tune it out completely"] },
+          { q: "How important is a candidate's age when you decide whom to support?", opts: ["Very important—Nepal needs younger leadership", "Somewhat important, alongside competence", "Not important—vision and integrity matter more than age", "Prefer experienced senior leaders"] },
+          { q: "Do you think strikes (Nepal Bandh) and road blockades are acceptable forms of political protest?", opts: ["Never acceptable—they harm daily wage earners and students", "Acceptable only in extreme national emergencies", "Sometimes necessary to force authorities to listen", "A valid democratic right"] },
+          { q: "How would you rate road safety and traffic management in your city or district?", opts: ["Well managed", "Improving gradually", "Poorly managed and hazardous", "Critical—needs immediate reform"] },
+          { q: "Are you planning to build your long-term career inside Nepal or abroad?", opts: ["Permanently inside Nepal", "Go abroad temporarily for study/savings, then return to Nepal", "Settle abroad long-term if given the opportunity", "Undecided"] },
+          { q: "How much faith do you have in Nepal's judiciary and courts to deliver timely, impartial justice?", opts: ["High faith", "Moderate faith, despite slow case backlogs", "Low faith", "Very little faith"] },
+          { q: "Do you think environmental protection (air quality, river cleanup, forest conservation) gets enough attention from politicians?", opts: ["Yes, adequately prioritized", "Talked about often, but poorly enforced", "Mostly ignored in favor of short-term construction", "Completely neglected"] },
+          { q: "How comfortable are you openly sharing your political views on social media?", opts: ["Very comfortable", "Somewhat comfortable", "Hesitant due to toxic arguments or professional impact", "Never post about politics"] },
+          { q: "What is the biggest challenge facing Nepali farmers and agriculture today?", opts: ["Lack of timely chemical fertilizers, seeds, and irrigation", "Middlemen taking most of the profit instead of farmers", "Cheap imported produce undercutting local crops", "All of the above"] },
+          { q: "Do you believe Nepalis living abroad (NRNs and migrant workers) should be given voting rights from abroad in future elections?", opts: ["Yes, strongly agree—they contribute massively to the economy", "Yes, once a secure and transparent system is built", "Only for NRNs who haven't taken foreign citizenship", "No, voting should remain within Nepal"] },
+          { q: "How well do you feel your age group and region are represented in national decision-making?", opts: ["Well represented", "Moderately represented", "Underrepresented", "Completely ignored"] },
+          { q: "What motivates you most to stay engaged with civic and national issues?", opts: ["Hope for a prosperous, self-reliant Nepal", "Concern for my family's future and economic stability", "Sense of duty as an informed citizen", "I am largely disengaged from politics"] },
+          { q: "Overall, in what direction do you feel Nepal is currently heading?", opts: ["Moving in the right direction", "Moving slowly, with mixed progress", "Heading in the wrong direction", "Unsure"] }
+        ],
+        round2: [
+          { q: "How do you evaluate the performance of Nepal's three-tier federal system (Federal, Provincial, Local) so far?", opts: ["Successful—local governments brought services closer to people", "Local level works well, but provincial tier feels redundant", "Needs more time and clearer legal authority to succeed", "Has increased administrative costs without matching results"] },
+          { q: "If constitutional reforms were discussed, what change to the provincial structure would you favor?", opts: ["Keep the current 7-province federal structure and strengthen it", "Keep federalism, but downsize provincial ministries and budgets", "Scrap the provincial level while keeping strong local governments", "Unsure / No strong preference"] },
+          { q: "What is your view on Nepal's electoral system (First-Past-The-Post mixed with Proportional Representation)?", opts: ["Good system—ensures inclusive representation", "Needs reform—Proportional Representation is misused for loyalists", "Prefer a directly elected executive for political stability", "Keep current system with stricter candidate qualifications"] },
+          { q: "Would you support a directly elected executive head (Prime Minister or President) in Nepal?", opts: ["Yes, strongly support for 5-year political stability", "Support, provided strong checks and balances exist", "No, the parliamentary system is safer for Nepal's diversity", "Unsure"] },
+          { q: "How effective do you think the CIAA (Akhtiyar) is at fighting corruption in Nepal?", opts: ["Very effective", "Effective mainly against low-level officials, less against top leaders", "Needs full operational independence from political appointments", "Largely ineffective"] },
+          { q: "What is the most effective measure to curb corruption in Nepal's public sector?", opts: ["Full digitization of all government payments, tenders, and services", "Mandatory public asset disclosure and strict wealth investigation", "Fast-track special courts with severe penalties", "All of the above combined"] },
+          { q: "How should Nepal balance its foreign policy between India, China, and Western nations?", opts: ["Strict non-alignment and balanced economic partnerships with all", "Prioritize regional connectivity and trade with India and China equally", "Focus primarily on attracting foreign direct investment", "Strengthen domestic self-reliance first before foreign aid"] },
+          { q: "What is your view on foreign aid and international loans for infrastructure projects in Nepal?", opts: ["Necessary for large projects we cannot fund alone", "Helpful only if transparent, grant-based, and free of strings", "Risky—Nepal should avoid accumulating heavy foreign debt", "Often wasted due to project delays and poor management"] },
+          { q: "How can Nepal best reduce its massive trade deficit and reliance on imports?", opts: ["Boost domestic manufacturing, IT exports, and agro-processing", "Export surplus hydroelectricity to neighboring countries", "Impose higher tariffs on luxury imports", "Both A and B together"] },
+          { q: "What is the biggest obstacle preventing foreign and domestic investors from starting businesses in Nepal?", opts: ["Complex bureaucratic red tape and frequent policy changes", "Lack of reliable infrastructure and high transport costs", "Labor disputes and political interference", "Limited access to affordable business loans"] },
+          { q: "How should Nepal reform its public school system to match private school standards?", opts: ["Hold teachers strictly accountable based on student outcomes", "Increase funding for modern labs, STEM, and digital classrooms", "Require public officials and teachers to enroll kids in public schools", "All of the above"] },
+          { q: "Do you think Nepal's IT and remote-work sector can become a major pillar of the national economy?", opts: ["Yes, if government simplifies dollar payments and freelancer taxes", "Yes, with better tech education and startup incubation hubs", "Helpful for urban youth, though limited in scale", "Unlikely without major infrastructure upgrades"] },
+          { q: "What is your opinion on the role of Cooperatives (Sahakari) in Nepal's financial sector?", opts: ["Vital for rural savings and small businesses when properly regulated", "Need strict central bank (NRB) supervision to protect depositors", "Currently suffering from severe mismanagement and fraud", "Should be merged or downsized"] },
+          { q: "How effectively are inclusion and reservation quotas working for women, Dalits, Madhesis, Janajatis, and marginalized groups?", opts: ["Very effective at increasing diversity in civil service and politics", "Effective, though benefits should target economically disadvantaged", "Needs periodic review to ensure merit and fairness", "Not working as intended"] },
+          { q: "Should there be a maximum age limit or term limit for top political leaders (PM, Party Presidents) in Nepal?", opts: ["Yes, both a two-term limit and an age cap (e.g., 65–70)", "Yes, a strict two-term limit regardless of age", "No limits—voters should decide through elections", "Only within internal party statutes"] },
+          { q: "How can Nepal retain skilled doctors, engineers, and nurses who are migrating abroad?", opts: ["Competitive salaries, safe working conditions, and merit promotions", "Better research facilities and postgraduate opportunities in Nepal", "Clear career growth without political favoritism", "All of the above"] },
+          { q: "What is your view on the regulation of private hospitals and private schools in Nepal?", opts: ["Strict fee caps and quality monitoring are urgently needed", "Allow private innovation, but enforce mandatory free quotas", "Focus on improving public institutions as a free alternative", "Current regulation is adequate"] },
+          { q: "How prepared do you think Nepal is for climate change impacts (glacial lake outbursts, floods, landslides)?", opts: ["Well prepared with early warning systems", "Moderately prepared, though disaster response is still reactive", "Poorly prepared—unplanned road construction worsens landslides", "Dangerously unprepared"] },
+          { q: "What should be Nepal's top priority in developing its tourism industry?", opts: ["Upgrading Tribhuvan International Airport and regional airports", "Improving highway safety, cleanliness, and digital tourist services", "Promoting high-value eco-tourism, heritage, and rural homestays", "All of the above"] },
+          { q: "Do you think political party appointments in universities, courts, and constitutional bodies should be abolished?", opts: ["Yes, 100% merit-based open competition only", "Yes, strictly bar active party members from public institutions", "Difficult to eliminate completely in a democracy", "No opinion"] },
+          { q: "How do you feel about the performance of Nepali media (newspapers, TV, online portals) as a 'fourth estate'?", opts: ["Fearless and essential for exposing scandals", "Doing decent work, though influenced by corporate/political owners", "Too focused on sensationalism and clickbait", "Losing credibility compared to independent digital creators"] },
+          { q: "Should social media platforms operating in Nepal be legally required to have local offices and pay local taxes?", opts: ["Yes, all major foreign tech companies earning here should pay tax", "Yes, for tax purposes, provided it doesn't lead to censorship", "No, strict requirements might cause platforms to exit Nepal", "Unsure"] },
+          { q: "How effective are local community forest user groups and conservation programs in Nepal?", opts: ["A global success story worth expanding", "Effective, though human-wildlife conflict needs management", "Need stronger anti-poaching and anti-encroachment enforcement", "Unfamiliar with their work"] },
+          { q: "What is the biggest barrier to timely completion of national pride infrastructure projects (highways, tunnels, airports)?", opts: ["Weak contractor accountability and frequent contract extensions", "Land acquisition disputes and inter-ministry delays", "Corruption and political interference in tender awards", "All of the above"] },
+          { q: "How should Nepal manage labor migration to the Gulf, Malaysia, South Korea, and Europe?", opts: ["Enforce zero-cost recruitment and crack down on fraud agencies", "Provide mandatory vocational skill training for higher wages", "Create reintegration funds to help returnees start businesses", "All of the above"] },
+          { q: "Do you support right-to-recall and 'No Vote' (Reject All Candidates) options on Nepali election ballots?", opts: ["Yes, both options would force parties to field better candidates", "Support 'No Vote' on ballots first", "No, it could lead to repeated costly re-elections", "Unsure"] },
+          { q: "How well are urban planning and waste management handled in rapidly growing Nepali cities?", opts: ["Well managed", "Improving in a few municipalities, poor elsewhere", "Very poorly managed—garbage, dust, and sprawl are major issues", "Need private-sector partnerships and strict zoning laws"] },
+          { q: "What role should the private sector play in Nepal's economic development?", opts: ["Primary engine of job creation, supported by friendly policies", "Equal partner alongside state-owned enterprises", "Needs stricter regulation to prevent monopolies and price-fixing", "Currently too focused on trading/imports rather than production"] },
+          { q: "How transparent is political party financing and election campaign spending in Nepal?", opts: ["Transparent and well monitored", "Partially transparent—official reports rarely match real spending", "Completely opaque—huge undisclosed money influences elections", "Needs state funding of parties to curb corporate influence"] },
+          { q: "Do you think digital governance (Nagarik App and online tax/land portals) is reducing petty corruption?", opts: ["Yes, significantly reducing middlemen and queues", "Somewhat, though many offices still demand physical paperwork", "Minimal impact due to frequent server downtime and poor UX", "Haven't used digital government services yet"] },
+          { q: "How important is preserving Nepal's linguistic, cultural, and religious harmony in political discourse?", opts: ["Crucial—unity in diversity is Nepal's core strength", "Very important—hate speech must be discouraged", "Generally strong among ordinary citizens despite rhetoric", "Needs active civic education in schools"] },
+          { q: "What is your view on subsidies for farmers and small entrepreneurs in Nepal?", opts: ["Essential, but must go directly to real farmers' bank accounts", "Prefer low-interest loans and guaranteed crop market prices", "Often misused by politically connected individuals", "Both A and B"] },
+          { q: "How should Nepal handle the growing problem of cybercrime, online fraud, and digital defamation?", opts: ["Modernize cyber laws to target scammers while protecting speech", "Establish dedicated cyber-police units in every province", "Run nationwide digital safety awareness campaigns", "All of the above"] },
+          { q: "Do you believe municipal police and local governments should strictly clear footpath encroachments?", opts: ["Yes, public spaces belong to all, with planned vendor zones", "Yes, enforce the law strictly without exception", "No, prioritize livelihoods of small street vendors first", "Handle case-by-case with proper notice"] },
+          { q: "How optimistic are you about Nepal graduating from Least Developed Country (LDC) status sustainably?", opts: ["Very optimistic—a milestone of progress", "Cautiously optimistic, though we must prepare for trade shifts", "Skeptical unless domestic production and exports grow faster", "Unfamiliar with LDC graduation"] },
+          { q: "What quality do you value most in a national leader for Nepal?", opts: ["Proven honesty and zero tolerance for corruption", "Long-term economic vision and execution capability", "Ability to unite diverse communities peacefully", "Willingness to listen to experts and young citizens"] },
+          { q: "How effective is Parliament (Federal Legislature) at debating laws and holding the government accountable?", opts: ["Effective", "Moderately effective, though disrupted too often by protests", "Mostly rubber-stamping decisions made by top party leaders", "Needs stronger committee oversight"] },
+          { q: "Should candidates running for MP or Mayor be required to have minimum academic or administrative qualifications?", opts: ["Yes, minimum educational or professional experience required", "Helpful, though integrity and leadership matter more than degrees", "No, restricting eligibility limits democratic representation", "Unsure"] },
+          { q: "How can civic engagement among ordinary Nepalis be strengthened between elections?", opts: ["Regular public audits, ward town halls, and participatory budgets", "Digital platforms where citizens rate local infrastructure", "Active youth volunteer networks and watchdog journalism", "All of the above"] },
+          { q: "What is your view on public-private partnerships for building major highways and hydropower projects?", opts: ["Best way to speed up construction and bring expertise", "Good, provided toll fees and power tariffs remain affordable", "Prefer full government ownership of strategic assets", "Unsure"] },
+          { q: "How well does Nepal protect the rights and welfare of senior citizens, persons with disabilities, and single women?", opts: ["Social security allowances are great, though healthcare needs work", "Adequately supported", "Needs better disability-friendly public infrastructure", "Insufficient support"] },
+          { q: "Do you think political debates on Nepali television and YouTube help voters make informed choices?", opts: ["Yes, live issue-based debates expose candidates' real plans", "Sometimes, though many turn into personal shouting matches", "Rarely—moderators need to ask tougher fact-based questions", "I don't watch political debates"] },
+          { q: "How much does inflation (rising prices of groceries, fuel, and rent) affect your household budget right now?", opts: ["Severely—forcing us to cut back on savings and essentials", "Moderately—noticeable increase in monthly expenses", "Slightly", "Minimal impact"] },
+          { q: "What is your stance on encouraging electric vehicles (EVs) and clean public transit in Nepal?", opts: ["Strongly support—reduces fuel imports and cleans city air", "Support, provided charging stations and battery recycling exist", "Need reliable electric buses before taxing private fuel vehicles", "All of the above"] },
+          { q: "How important is independent data and academic research (like this survey) in shaping public policy in Nepal?", opts: ["Extremely important—policies should be driven by real data", "Helpful if policymakers actually read and act on the findings", "Moderately useful", "Politicians rarely rely on research data"] },
+          { q: "When you see a fellow citizen breaking civic rules (littering, traffic violations, cutting queues), what do you do?", opts: ["Politely point it out or set a good personal example", "Feel frustrated internally without confronting them", "Wish enforcement authorities were stricter", "Depends on the situation"] },
+          { q: "What gives you the greatest pride in Nepal today?", opts: ["Rich cultural heritage, natural beauty, and hospitality", "Resilience and global achievements of Nepali youth and athletes", "Community solidarity during natural disasters and hard times", "All of the above"] },
+          { q: "If you could implement ONE immediate reform in Nepal tomorrow, what would it be?", opts: ["100% digital, corruption-free public offices and tenders", "Massive job-creation program in IT, agriculture, and tourism", "Complete overhaul of public schools and government hospitals", "Strict accountability and term limits for political leaders"] },
+          { q: "Do you intend to participate actively in Nepal's democratic and civic process over the next 5 years?", opts: ["Yes—voting, staying informed, and contributing locally", "Yes, primarily through voting and constructive initiatives", "Uncertain, depending on my career/location", "Unlikely"] },
+          { q: "Overall, how confident are you that Nepal's younger generation will bring positive political and economic change?", opts: ["Very confident", "Cautiously optimistic", "Uncertain—depends on whether youth stay or migrate", "Pessimistic"] }
+        ]
+      }
+    };
+
+    const THANK_YOU_QUOTES = [
+      "“When citizens share their honest daily experiences, data becomes a bridge between everyday Nepali life and wiser national decisions. Thank you for making your voice count!”",
+      "“Every response recorded today adds clarity to how Nepal thinks, eats, connects, and hopes for tomorrow. Dhanyabad for contributing to open civic research.”",
+      "“Research thrives on participation. Your thoughtful answers have been permanently recorded and are now part of the live collective percentage of Nepal.”"
+    ];
+
+    /*************************************************************************
+     * 2. STATE MANAGEMENT & LOCALSTORAGE PERSISTENCE
+     *************************************************************************/
+    const STORAGE_KEYS = {
+      USERS: 'nepalpulse_users_v1',
+      SESSION: 'nepalpulse_session_v1',
+      TALLY: 'nepalpulse_tally_v1'
+    };
+
+    let authMode = 'login'; // 'login' | 'signup'
+    let currentUser = null;
+    let activeSurvey = {
+      category: 'social',
+      round: 1,
+      page: 0,
+      pageSize: 5,
+      tempAnswers: {} // { questionIndex: optionIndex (0..3) }
+    };
+    let lastClearedCategory = 'social';
+    let resultsFilter = {
+      category: 'social',
+      round: 1
+    };
+
+    // Deterministic baseline seed generator so Final Results show rich percentages immediately
+    function initializeBaselineTally() {
+      let existing = localStorage.getItem(STORAGE_KEYS.TALLY);
+      if (existing) {
+        try {
+          const parsed = JSON.parse(existing);
+          if (
+            parsed &&
+            Number.isFinite(parsed.totalSubmissions) &&
+            parsed.votes &&
+            ['social', 'junkfood', 'politics'].every(category =>
+              parsed.votes[category] &&
+              Array.isArray(parsed.votes[category][1]) &&
+              Array.isArray(parsed.votes[category][2])
+            )
+          ) {
+            return parsed;
+          }
+        } catch (e) {
+          console.warn('Resetting corrupted tally store');
+        }
+        localStorage.removeItem(STORAGE_KEYS.TALLY);
+      }
+
+      const tally = { totalSubmissions: 142, votes: {} };
+      ['social', 'junkfood', 'politics'].forEach((cat, cIdx) => {
+        tally.votes[cat] = { 1: [], 2: [] };
+        [1, 2].forEach((round) => {
+          const qList = RAW_QUESTIONS[cat][`round${round}`];
+          tally.votes[cat][round] = qList.map((_, qIdx) => {
+            // Generate realistic non-uniform vote distributions summing to ~110-145 votes
+            const seed = (cIdx * 31 + round * 17 + qIdx * 13) % 100;
+            const v0 = 18 + ((seed * 3) % 45);
+            const v1 = 22 + ((seed * 7) % 52);
+            const v2 = 14 + ((seed * 5) % 38);
+            const v3 = 10 + ((seed * 11) % 30);
+            return [v0, v1, v2, v3];
+          });
+        });
+      });
+
+      localStorage.setItem(STORAGE_KEYS.TALLY, JSON.stringify(tally));
+      return tally;
+    }
+
+    function getUsers() {
+      try {
+        const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS));
+        return Array.isArray(users) ? users.map(ensureUserProgress) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function ensureUserProgress(user) {
+      if (!user || typeof user !== 'object') return user;
+
+      const emptyProgress = () => ({
+        r1Done: false,
+        r2Done: false,
+        r1Answers: {},
+        r2Answers: {}
+      });
+
+      user.progress = user.progress || {};
+      ['social', 'junkfood', 'politics'].forEach(category => {
+        const progress = user.progress[category] || emptyProgress();
+        user.progress[category] = {
+          r1Done: Boolean(progress.r1Done),
+          r2Done: Boolean(progress.r2Done),
+          r1Answers: progress.r1Answers && typeof progress.r1Answers === 'object' ? progress.r1Answers : {},
+          r2Answers: progress.r2Answers && typeof progress.r2Answers === 'object' ? progress.r2Answers : {}
+        };
+      });
+
+      return user;
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+    }
+
+    function getTally() {
+      return initializeBaselineTally();
+    }
+
+    function saveTally(tally) {
+      localStorage.setItem(STORAGE_KEYS.TALLY, JSON.stringify(tally));
+    }
+
+    /*************************************************************************
+     * 3. AUTHENTICATION LOGIC (LOGIN & FIRST-TIME SIGNUP)
+     *************************************************************************/
+    function normalizeIdentifier(raw) {
+      return raw.trim().toLowerCase();
+    }
+
+    function validateNepaliPhoneOrGmail(raw) {
+      const val = normalizeIdentifier(raw);
+      const nepaliPhoneRegex = /^(?:\+977[-\s]?)?(9[78]\d{8})$/;
+      const gmailRegex = /^[a-z0-9._%+-]+@gmail\.com$/;
+
+      if (nepaliPhoneRegex.test(val)) {
+        const match = val.match(nepaliPhoneRegex);
+        return { valid: true, type: 'phone', normalized: match[1] };
+      }
+      if (gmailRegex.test(val)) {
+        return { valid: true, type: 'gmail', normalized: val };
+      }
+      return { valid: false, type: null, normalized: val };
+    }
+
+    function detectIdentifierType(val) {
+      const badge = document.getElementById('identifier-badge');
+      const check = validateNepaliPhoneOrGmail(val);
+      if (!val.trim()) {
+        badge.textContent = '98XXXXXXXX / @gmail.com';
+        badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600';
+      } else if (check.valid && check.type === 'phone') {
+        badge.textContent = '✓ Valid Nepali Mobile';
+        badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700';
+      } else if (check.valid && check.type === 'gmail') {
+        badge.textContent = '✓ Valid Gmail';
+        badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700';
+      } else {
+        badge.textContent = 'Enter 98/97XXXXXXXX or @gmail.com';
+        badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800';
+      }
+    }
+
+    function updatePasswordStrength(pwd) {
+      if (authMode !== 'signup') return;
+      const bar = document.getElementById('password-strength-bar');
+      const txt = document.getElementById('password-strength-text');
+      if (!pwd) {
+        bar.style.width = '0%';
+        txt.textContent = 'Minimum 6 characters required';
+        txt.className = 'text-[11px] text-slate-500 mt-1';
+        return;
+      }
+      let score = 0;
+      if (pwd.length >= 6) score++;
+      if (pwd.length >= 9) score++;
+      if (/[A-Z]/.test(pwd) && /[0-9]/.test(pwd)) score++;
+      if (/[^A-Za-z0-9]/.test(pwd)) score++;
+
+      if (pwd.length < 6) {
+        bar.style.width = '25%';
+        bar.className = 'h-full bg-rose-500 transition-all duration-300 rounded-full';
+        txt.textContent = 'Too short — add at least 6 characters';
+        txt.className = 'text-[11px] text-rose-600 font-medium mt-1';
+      } else if (score <= 2) {
+        bar.style.width = '60%';
+        bar.className = 'h-full bg-amber-500 transition-all duration-300 rounded-full';
+        txt.textContent = 'Fair password — add numbers or symbols for extra security';
+        txt.className = 'text-[11px] text-amber-700 font-medium mt-1';
+      } else {
+        bar.style.width = '100%';
+        bar.className = 'h-full bg-emerald-500 transition-all duration-300 rounded-full';
+        txt.textContent = 'Strong password ✓';
+        txt.className = 'text-[11px] text-emerald-600 font-medium mt-1';
+      }
+    }
+
+    function togglePasswordVisibility(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        btn.classList.add('text-nepal-blue');
+      } else {
+        inp.type = 'password';
+        btn.classList.remove('text-nepal-blue');
+      }
+    }
+
+    function switchAuthMode(mode) {
+      authMode = mode;
+      hideAuthAlert();
+
+      const tabLogin = document.getElementById('tab-login');
+      const tabSignup = document.getElementById('tab-signup');
+      const heading = document.getElementById('auth-heading');
+      const subheading = document.getElementById('auth-subheading');
+      const submitBtn = document.getElementById('auth-submit-btn');
+      const bottomPrompt = document.getElementById('bottom-switch-prompt');
+      const bottomBtn = document.getElementById('bottom-switch-btn');
+
+      const signupOnlyIds = ['field-fullname', 'field-demographics', 'field-confirm-password', 'password-strength-wrap', 'signup-terms'];
+      const loginOnlyIds = ['login-options', 'forgot-btn'];
+
+      if (mode === 'signup') {
+        tabSignup.className = 'py-2.5 text-sm font-bold rounded-xl transition bg-white text-nepal-blue shadow-sm';
+        tabLogin.className = 'py-2.5 text-sm font-bold rounded-xl transition text-slate-600 hover:text-slate-900';
+        heading.textContent = 'Create Researcher Account';
+        subheading.textContent = 'Sign up once with your Nepali mobile number or Gmail to participate.';
+        submitBtn.textContent = 'Sign Up & Enter Home Page';
+        bottomPrompt.textContent = 'Already registered before?';
+        bottomBtn.textContent = 'Log In with Password';
+
+        signupOnlyIds.forEach(id => document.getElementById(id).classList.remove('hidden'));
+        loginOnlyIds.forEach(id => document.getElementById(id).classList.add('hidden'));
+      } else {
+        tabLogin.className = 'py-2.5 text-sm font-bold rounded-xl transition bg-white text-nepal-blue shadow-sm';
+        tabSignup.className = 'py-2.5 text-sm font-bold rounded-xl transition text-slate-600 hover:text-slate-900';
+        heading.textContent = 'Welcome Back';
+        subheading.textContent = 'Sign in using your registered mobile number or Gmail and password.';
+        submitBtn.textContent = 'Log In to Research Portal';
+        bottomPrompt.textContent = 'First time here?';
+        bottomBtn.textContent = 'Create an Account (Sign Up)';
+
+        signupOnlyIds.forEach(id => document.getElementById(id).classList.add('hidden'));
+        loginOnlyIds.forEach(id => document.getElementById(id).classList.remove('hidden'));
+      }
+    }
+
+    function toggleAuthMode() {
+      switchAuthMode(authMode === 'login' ? 'signup' : 'login');
+    }
+
+    function showAuthAlert(msg, isError = true) {
+      const box = document.getElementById('auth-alert');
+      box.textContent = msg;
+      box.className = isError
+        ? 'mb-4 p-3.5 rounded-xl text-sm font-medium bg-rose-50 text-rose-700 border border-rose-200'
+        : 'mb-4 p-3.5 rounded-xl text-sm font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+      box.classList.remove('hidden');
+    }
+
+    function hideAuthAlert() {
+      document.getElementById('auth-alert').classList.add('hidden');
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      hideAuthAlert();
+
+      const rawId = document.getElementById('input-identifier').value;
+      const password = document.getElementById('input-password').value;
+      const idCheck = validateNepaliPhoneOrGmail(rawId);
+
+      if (!idCheck.valid) {
+        showAuthAlert('Please enter a valid 10-digit Nepali mobile number (98XXXXXXXX / 97XXXXXXXX) or a @gmail.com address.');
+        return;
+      }
+
+      if (!password || password.length < 6) {
+        showAuthAlert('Password must be at least 6 characters long.');
+        return;
+      }
+
+      const users = getUsers();
+
+      if (authMode === 'signup') {
+        const fullName = document.getElementById('input-fullname').value.trim();
+        const confirmPwd = document.getElementById('input-confirm-password').value;
+        const province = document.getElementById('input-province').value;
+        const ageGroup = document.getElementById('input-age').value;
+        const agreed = document.getElementById('agree-terms').checked;
+
+        if (!fullName || fullName.length < 2) {
+          showAuthAlert('Please enter your full name.');
+          return;
+        }
+        if (password !== confirmPwd) {
+          showAuthAlert('Passwords do not match. Please re-enter carefully.');
+          return;
+        }
+        if (!agreed) {
+          showAuthAlert('Please agree to the anonymized research participation terms.');
+          return;
+        }
+
+        const exists = users.find(u => u.identifier === idCheck.normalized);
+        if (exists) {
+          showAuthAlert('This mobile number or Gmail is already registered. Please switch to Log In and enter your password.');
+          return;
+        }
+
+        const newUser = {
+          id: 'usr_' + Date.now(),
+          name: fullName,
+          identifier: idCheck.normalized,
+          identifierType: idCheck.type,
+          password: password,
+          province: province,
+          ageGroup: ageGroup,
+          createdAt: new Date().toISOString(),
+          progress: {
+            social: { r1Done: false, r2Done: false, r1Answers: {}, r2Answers: {} },
+            junkfood: { r1Done: false, r2Done: false, r1Answers: {}, r2Answers: {} },
+            politics: { r1Done: false, r2Done: false, r1Answers: {}, r2Answers: {} }
+          }
+        };
+
+        users.push(newUser);
+        saveUsers(users);
+        loginUser(newUser, true);
+        showToast(`Namaste ${newUser.name}! Your account has been created.`, 'success');
+      } else {
+        const found = users.find(u => u.identifier === idCheck.normalized);
+        if (!found) {
+          showAuthAlert('No account found with that mobile number or Gmail. Click "First-Time Sign Up" to register.');
+          return;
+        }
+        if (found.password !== password) {
+          showAuthAlert('Incorrect password. Please try again or use "Forgot Password?".');
+          return;
+        }
+        const remember = document.getElementById('remember-me').checked;
+        loginUser(found, remember);
+        showToast(`Swagatam back, ${found.name}!`, 'success');
+      }
+    }
+
+    function fillDemoAccount() {
+      const users = getUsers();
+      const demoId = '9841000000';
+      let demoUser = users.find(u => u.identifier === demoId);
+      if (!demoUser) {
+        demoUser = {
+          id: 'usr_demo_nepal',
+          name: 'Sita Gurung',
+          identifier: demoId,
+          identifierType: 'phone',
+          password: 'nepal2026',
+          province: 'Bagmati',
+          ageGroup: '18-24',
+          createdAt: new Date().toISOString(),
+          progress: {
+            social: { r1Done: false, r2Done: false, r1Answers: {}, r2Answers: {} },
+            junkfood: { r1Done: false, r2Done: false, r1Answers: {}, r2Answers: {} },
+            politics: { r1Done: false, r2Done: false, r1Answers: {}, r2Answers: {} }
+          }
+        };
+        users.push(demoUser);
+        saveUsers(users);
+      }
+      switchAuthMode('login');
+      document.getElementById('input-identifier').value = demoUser.identifier;
+      detectIdentifierType(demoUser.identifier);
+      document.getElementById('input-password').value = demoUser.password;
+      loginUser(demoUser, true);
+      showToast('Signed in with Demo Account (Sita Gurung)!', 'success');
+    }
+
+    function loginUser(user, remember) {
+      currentUser = ensureUserProgress(user);
+      if (remember) {
+        localStorage.setItem(STORAGE_KEYS.SESSION, user.identifier);
+      } else {
+        sessionStorage.setItem(STORAGE_KEYS.SESSION, user.identifier);
+      }
+      updateUserNavbar();
+      navigateTo('home');
+    }
+
+    function handleLogout() {
+      currentUser = null;
+      localStorage.removeItem(STORAGE_KEYS.SESSION);
+      sessionStorage.removeItem(STORAGE_KEYS.SESSION);
+      document.getElementById('input-password').value = '';
+      hideAuthAlert();
+      navigateTo('auth');
+      showToast('You have been securely logged out.', 'info');
+    }
+
+    function persistCurrentUser() {
+      if (!currentUser) return;
+      const users = getUsers();
+      const idx = users.findIndex(u => u.identifier === currentUser.identifier);
+      if (idx !== -1) {
+        users[idx] = currentUser;
+        saveUsers(users);
+      }
+    }
+
+    /* Forgot Password Modal Handlers */
+    function openForgotModal() {
+      document.getElementById('recover-identifier').value = document.getElementById('input-identifier').value || '';
+      document.getElementById('recover-result').classList.add('hidden');
+      document.getElementById('forgot-modal').classList.remove('hidden');
+      document.getElementById('forgot-modal').classList.add('flex');
+    }
+
+    function closeForgotModal() {
+      document.getElementById('forgot-modal').classList.add('hidden');
+      document.getElementById('forgot-modal').classList.remove('flex');
+    }
+
+    function handleRecoverPassword() {
+      const raw = document.getElementById('recover-identifier').value;
+      const check = validateNepaliPhoneOrGmail(raw);
+      const resBox = document.getElementById('recover-result');
+      resBox.classList.remove('hidden');
+
+      if (!check.valid) {
+        resBox.className = 'p-3 rounded-xl text-sm bg-rose-50 text-rose-700 border border-rose-200';
+        resBox.textContent = 'Please enter a valid 98/97XXXXXXXX number or @gmail.com address.';
+        return;
+      }
+      const user = getUsers().find(u => u.identifier === check.normalized);
+      if (!user) {
+        resBox.className = 'p-3 rounded-xl text-sm bg-amber-50 text-amber-800 border border-amber-200';
+        resBox.textContent = 'No registered account found for this identifier. Please sign up first.';
+        return;
+      }
+      resBox.className = 'p-3 rounded-xl text-sm bg-emerald-50 text-emerald-800 border border-emerald-200';
+      resBox.textContent = `Account found for ${user.name}. Password recovery is not available in this local demo.`;
+    }
+
+    /*************************************************************************
+     * 4. NAVIGATION & HOME DASHBOARD RENDERING
+     *************************************************************************/
+    function navigateTo(viewName) {
+      const views = ['auth-view', 'home-view', 'survey-view', 'round1-cleared-view', 'thankyou-view', 'results-view'];
+      views.forEach(v => document.getElementById(v).classList.add('hidden'));
+
+      const navbar = document.getElementById('app-navbar');
+      if (viewName === 'auth') {
+        navbar.classList.add('hidden');
+        document.getElementById('auth-view').classList.remove('hidden');
+      } else {
+        navbar.classList.remove('hidden');
+        document.getElementById(`${viewName}-view`).classList.remove('hidden');
+      }
+
+      if (viewName === 'home') renderHomeDashboard();
+      if (viewName === 'results') renderResultsPage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateUserNavbar() {
+      if (!currentUser) return;
+      document.getElementById('nav-user-name').textContent = currentUser.name;
+      document.getElementById('nav-user-id').textContent = currentUser.identifier;
+      document.getElementById('welcome-user-name').textContent = currentUser.name.split(' ')[0];
+    }
+
+    function renderHomeDashboard() {
+      if (!currentUser) return;
+      updateUserNavbar();
+
+      const tally = getTally();
+      let roundsDone = 0;
+      let questionsDone = 0;
+
+      ['social', 'junkfood', 'politics'].forEach(cat => {
+        const p = currentUser.progress[cat];
+        if (p.r1Done) { roundsDone++; questionsDone += 35; }
+        if (p.r2Done) { roundsDone++; questionsDone += 50; }
+      });
+
+      document.getElementById('stat-rounds-completed').textContent = `${roundsDone}/6`;
+      document.getElementById('stat-questions-answered').textContent = questionsDone;
+      document.getElementById('stat-total-participants').textContent = tally.totalSubmissions;
+
+      const grid = document.getElementById('category-cards-grid');
+      grid.innerHTML = ['social', 'junkfood', 'politics'].map(catKey => {
+        const meta = SURVEY_META[catKey];
+        const prog = currentUser.progress[catKey];
+
+        let statusBadge = '';
+        let primaryBtn = '';
+        let secondaryBtn = '';
+
+        if (!prog.r1Done) {
+          statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-nepal-blue border border-blue-200">Round 1 Ready (35 Qs)</span>`;
+          primaryBtn = `
+            <button onclick="startSurvey('${catKey}', 1)" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r ${meta.accent} text-white font-bold text-sm shadow-md hover:opacity-95 transition">
+              Start Round 1 (35 Questions) →
+            </button>
+          `;
+          secondaryBtn = `
+            <div class="w-full py-2.5 px-3 rounded-xl bg-slate-100 text-slate-500 text-xs font-semibold text-center flex items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+              Round 2 (50 Qs) unlocks after Round 1
+            </div>
+          `;
+        } else if (prog.r1Done && !prog.r2Done) {
+          statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">Round 1 Cleared ✓ • Round 2 Unlocked</span>`;
+          primaryBtn = `
+            <button onclick="startSurvey('${catKey}', 2)" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 text-white font-bold text-sm shadow-md hover:opacity-95 transition">
+              Start Round 2 (50 Questions) →
+            </button>
+          `;
+          secondaryBtn = `
+            <button onclick="openResultsFor('${catKey}', 1)" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-bold transition">
+              View Round 1 Vote Percentages
+            </button>
+          `;
+        } else {
+          statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">All 85 Questions Completed ✓</span>`;
+          primaryBtn = `
+            <button onclick="openResultsFor('${catKey}', 2)" class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow transition">
+              View Recorded Vote Percentages →
+            </button>
+          `;
+          secondaryBtn = `
+            <div class="w-full py-2 px-3 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-semibold text-center">
+              Thank you! Both rounds recorded.
+            </div>
+          `;
+        }
+
+        return `
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm hover:shadow-lg transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <span class="w-12 h-12 rounded-2xl ${meta.badgeBg} flex items-center justify-center text-2xl">${meta.icon}</span>
+                ${statusBadge}
+              </div>
+              <h3 class="text-lg font-extrabold text-slate-900 mb-2">${meta.title}</h3>
+              <p class="text-sm text-slate-600 leading-relaxed mb-5">${meta.description}</p>
+
+              <!-- Round Milestones Pill Strip -->
+              <div class="grid grid-cols-2 gap-2 mb-6 text-xs">
+                <div class="p-2.5 rounded-xl border ${prog.r1Done ? 'bg-emerald-50/70 border-emerald-200 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-700'}">
+                  <div class="font-bold">Round 1 ${prog.r1Done ? '✓' : ''}</div>
+                  <div class="text-[11px] opacity-80">35 Core Questions</div>
+                </div>
+                <div class="p-2.5 rounded-xl border ${prog.r2Done ? 'bg-emerald-50/70 border-emerald-200 text-emerald-800' : prog.r1Done ? 'bg-blue-50/70 border-blue-200 text-nepal-blue' : 'bg-slate-50 border-slate-200 text-slate-400'}">
+                  <div class="font-bold">Round 2 ${prog.r2Done ? '✓' : prog.r1Done ? '🔓' : '🔒'}</div>
+                  <div class="text-[11px] opacity-80">50 In-Depth Questions</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              ${primaryBtn}
+              ${secondaryBtn}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /*************************************************************************
+     * 5. SURVEY ENGINE (35 QUESTIONS ROUND 1 -> 50 QUESTIONS ROUND 2)
+     *************************************************************************/
+    function startSurvey(category, round) {
+      if (!currentUser) return;
+      const prog = currentUser.progress[category];
+
+      if (round === 2 && !prog.r1Done) {
+        showToast('Please clear Round 1 (35 questions) first to unlock Round 2.', 'error');
+        return;
+      }
+      if ((round === 1 && prog.r1Done) || (round === 2 && prog.r2Done)) {
+        showToast('You have already completed and recorded this round! Viewing results.', 'info');
+        openResultsFor(category, round);
+        return;
+      }
+
+      const savedDraft = round === 1 ? { ...prog.r1Answers } : { ...prog.r2Answers };
+      activeSurvey = {
+        category,
+        round,
+        page: 0,
+        pageSize: 5,
+        tempAnswers: savedDraft
+      };
+
+      const meta = SURVEY_META[category];
+      const totalQ = round === 1 ? 35 : 50;
+      document.getElementById('survey-round-badge').textContent =
+        round === 1
+          ? `Round 1 • Baseline Screening (${totalQ} Questions)`
+          : `Round 2 • Deep-Dive Research (${totalQ} Questions)`;
+      document.getElementById('survey-title').textContent = `${meta.icon} ${meta.title}`;
+
+      navigateTo('survey');
+      renderSurveyPage();
+    }
+
+    function renderSurveyPage() {
+      const { category, round, page, pageSize, tempAnswers } = activeSurvey;
+      const questions = RAW_QUESTIONS[category][`round${round}`];
+      const totalQ = questions.length;
+      const totalPages = Math.ceil(totalQ / pageSize);
+
+      const startIdx = page * pageSize;
+      const endIdx = Math.min(startIdx + pageSize, totalQ);
+      const answeredCount = Object.keys(tempAnswers).length;
+      const pct = Math.round((answeredCount / totalQ) * 100);
+
+      document.getElementById('survey-progress-label').textContent = `Answered ${answeredCount} of ${totalQ} Questions (${pct}%)`;
+      document.getElementById('survey-page-label').textContent = `Page ${page + 1} of ${totalPages} (Q${startIdx + 1} – Q${endIdx})`;
+      document.getElementById('survey-progress-bar').style.width = `${pct}%`;
+
+      const container = document.getElementById('survey-questions-container');
+      const letters = ['A', 'B', 'C', 'D'];
+
+      container.innerHTML = questions.slice(startIdx, endIdx).map((item, offset) => {
+        const qIndex = startIdx + offset;
+        const chosenOpt = tempAnswers[qIndex];
+
+        const optionsHtml = item.opts.map((optText, optIdx) => {
+          const isSelected = chosenOpt === optIdx;
+          return `
+            <button type="button" onclick="selectSurveyOption(${qIndex}, ${optIdx})"
+              class="option-card w-full text-left p-3.5 sm:p-4 rounded-2xl border ${isSelected ? 'selected border-nepal-blue' : 'border-slate-200 bg-white'} flex items-center gap-3.5">
+              <span class="w-8 h-8 rounded-xl flex-shrink-0 flex items-center justify-center text-xs font-extrabold ${isSelected ? 'bg-nepal-blue text-white' : 'bg-slate-100 text-slate-700'}">
+                ${letters[optIdx]}
+              </span>
+              <span class="text-sm font-medium text-slate-800 leading-snug">${escapeHtml(optText)}</span>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div id="q-card-${qIndex}" class="bg-white rounded-3xl border ${chosenOpt !== undefined ? 'border-blue-200' : 'border-slate-200'} p-5 sm:p-6 shadow-sm">
+            <div class="flex items-start gap-3 mb-4">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-extrabold flex-shrink-0">
+                Q${qIndex + 1}
+              </span>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">${escapeHtml(item.q)}</h3>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${optionsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Update navigation buttons
+      const prevBtn = document.getElementById('survey-prev-btn');
+      const nextBtn = document.getElementById('survey-next-btn');
+      prevBtn.disabled = page === 0;
+
+      if (page === totalPages - 1) {
+        nextBtn.textContent = round === 1
+          ? 'Submit Round 1 & Unlock Round 2 ✓'
+          : 'Complete Round 2 & Record Data ✓';
+        nextBtn.className = 'px-6 py-3 rounded-xl bg-gradient-to-r from-nepal-blue to-nepal-crimson text-white text-sm font-extrabold shadow-lg hover:opacity-95 transition';
+      } else {
+        nextBtn.textContent = 'Save & Next Page →';
+        nextBtn.className = 'px-6 py-3 rounded-xl bg-nepal-blue hover:bg-nepal-blueDark text-white text-sm font-bold shadow-md transition';
+      }
+    }
+
+    function selectSurveyOption(qIndex, optIdx) {
+      activeSurvey.tempAnswers[qIndex] = optIdx;
+      // Auto-save draft to user profile
+      const { category, round, tempAnswers } = activeSurvey;
+      if (round === 1) currentUser.progress[category].r1Answers = { ...tempAnswers };
+      else currentUser.progress[category].r2Answers = { ...tempAnswers };
+      persistCurrentUser();
+
+      renderSurveyPage();
+    }
+
+    function prevSurveyPage() {
+      if (activeSurvey.page > 0) {
+        activeSurvey.page--;
+        renderSurveyPage();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function nextSurveyPage() {
+      const { category, round, page, pageSize, tempAnswers } = activeSurvey;
+      const questions = RAW_QUESTIONS[category][`round${round}`];
+      const totalQ = questions.length;
+      const totalPages = Math.ceil(totalQ / pageSize);
+      const startIdx = page * pageSize;
+      const endIdx = Math.min(startIdx + pageSize, totalQ);
+
+      // Verify all questions on current page are answered
+      for (let i = startIdx; i < endIdx; i++) {
+        if (tempAnswers[i] === undefined) {
+          showToast(`Please answer Question ${i + 1} before proceeding.`, 'error');
+          const el = document.getElementById(`q-card-${i}`);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+      }
+
+      if (page < totalPages - 1) {
+        activeSurvey.page++;
+        renderSurveyPage();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        completeActiveSurveyRound();
+      }
+    }
+
+    function confirmExitSurvey() {
+      persistCurrentUser();
+      showToast('Your progress has been saved. You can resume anytime from Home.', 'info');
+      navigateTo('home');
+    }
+
+    function completeActiveSurveyRound() {
+      const { category, round, tempAnswers } = activeSurvey;
+      const questions = RAW_QUESTIONS[category][`round${round}`];
+
+      // Record votes into global tally
+      const tally = getTally();
+      tally.totalSubmissions = (tally.totalSubmissions || 142) + 1;
+      questions.forEach((_, qIdx) => {
+        const chosen = tempAnswers[qIdx];
+        if (chosen !== undefined && tally.votes[category][round][qIdx]) {
+          tally.votes[category][round][qIdx][chosen] += 1;
+        }
+      });
+      saveTally(tally);
+
+      // Mark round complete on user profile
+      if (round === 1) {
+        currentUser.progress[category].r1Done = true;
+        currentUser.progress[category].r1Answers = { ...tempAnswers };
+      } else {
+        currentUser.progress[category].r2Done = true;
+        currentUser.progress[category].r2Answers = { ...tempAnswers };
+      }
+      persistCurrentUser();
+
+      const meta = SURVEY_META[category];
+
+      if (round === 1) {
+        lastClearedCategory = category;
+        document.getElementById('r1-cleared-desc').innerHTML =
+          `Your 35 Round 1 answers for <strong>${escapeHtml(meta.title)}</strong> have been recorded into the Final Results database. You have now unlocked <strong>Round 2 (50 Questions)</strong>!`;
+        navigateTo('round1-cleared');
+      } else {
+        // Show Thank You Quote View
+        const quote = THANK_YOU_QUOTES[Math.floor(Math.random() * THANK_YOU_QUOTES.length)];
+        document.getElementById('thankyou-quote').textContent = quote;
+        document.getElementById('receipt-user').textContent = `${currentUser.name} (${currentUser.identifier})`;
+        document.getElementById('receipt-survey').textContent = `${meta.shortTitle} — Round ${round}`;
+        document.getElementById('receipt-count').textContent = `${questions.length} Questions Recorded`;
+
+        resultsFilter.category = category;
+        resultsFilter.round = round;
+        navigateTo('thankyou');
+      }
+    }
+
+    function startUnlockedRound2() {
+      startSurvey(lastClearedCategory, 2);
+    }
+
+    /*************************************************************************
+     * 6. FINAL RESULTS PAGE (VOTE PERCENTAGES & HIGHEST-VOTED HIGHLIGHT)
+     *************************************************************************/
+    function openResultsFor(category, round) {
+      resultsFilter.category = category;
+      resultsFilter.round = round;
+      navigateTo('results');
+    }
+
+    function setResultsCategory(cat) {
+      resultsFilter.category = cat;
+      renderResultsPage();
+    }
+
+    function setResultsRound(round) {
+      resultsFilter.round = round;
+      renderResultsPage();
+    }
+
+    function renderResultsPage() {
+      // Update active category tab styles
+      document.querySelectorAll('.res-cat-tab').forEach(btn => {
+        if (btn.dataset.cat === resultsFilter.category) {
+          btn.className = 'res-cat-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-nepal-blue text-white shadow-sm transition';
+        } else {
+          btn.className = 'res-cat-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        }
+      });
+
+      // Update round toggle styles
+      const r1Btn = document.getElementById('res-round-1-btn');
+      const r2Btn = document.getElementById('res-round-2-btn');
+      if (resultsFilter.round === 1) {
+        r1Btn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition';
+        r2Btn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      } else {
+        r2Btn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition';
+        r1Btn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      }
+
+      renderResultsList();
+    }
+
+    function renderResultsList() {
+      const { category, round } = resultsFilter;
+      const searchQuery = (document.getElementById('results-search').value || '').trim().toLowerCase();
+      const questions = RAW_QUESTIONS[category][`round${round}`];
+      const tally = getTally();
+      const roundVotes = tally.votes[category][round];
+      const userAnswers = currentUser ? (round === 1 ? currentUser.progress[category].r1Answers : currentUser.progress[category].r2Answers) : {};
+      const letters = ['A', 'B', 'C', 'D'];
+
+      const container = document.getElementById('results-list-container');
+
+      const filtered = questions
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ item }) => !searchQuery || item.q.toLowerCase().includes(searchQuery) || item.opts.some(o => o.toLowerCase().includes(searchQuery)));
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl border border-slate-200 p-10 text-center text-slate-500">
+            No questions matched "<strong>${escapeHtml(searchQuery)}</strong>". Try clearing the filter.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(({ item, idx }) => {
+        const counts = roundVotes[idx] || [25, 25, 25, 25];
+        const totalVotes = counts.reduce((sum, c) => sum + c, 0) || 1;
+        const percentages = counts.map(c => Math.round((c / totalVotes) * 100));
+
+        // Find highest voted option index
+        let maxVotes = -1;
+        let topIdx = 0;
+        counts.forEach((c, i) => {
+          if (c > maxVotes) {
+            maxVotes = c;
+            topIdx = i;
+          }
+        });
+
+        const userChoice = userAnswers ? userAnswers[idx] : undefined;
+
+        const barsHtml = item.opts.map((optText, oIdx) => {
+          const pct = percentages[oIdx];
+          const isWinner = oIdx === topIdx;
+          const isUserVote = userChoice === oIdx;
+
+          return `
+            <div class="p-3 rounded-2xl border ${isWinner ? 'bg-emerald-50/70 border-emerald-300' : 'bg-slate-50/70 border-slate-200/80'}">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm mb-1.5">
+                <div class="flex items-center gap-2 font-semibold ${isWinner ? 'text-emerald-950' : 'text-slate-800'}">
+                  <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-extrabold ${isWinner ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'}">
+                    ${letters[oIdx]}
+                  </span>
+                  <span>${escapeHtml(optText)}</span>
+                  ${isWinner ? `<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold uppercase tracking-wide">Highest Voted</span>` : ''}
+                  ${isUserVote ? `<span class="px-2 py-0.5 rounded-full bg-nepal-blue text-white text-[10px] font-bold">Your Vote</span>` : ''}
+                </div>
+                <div class="font-extrabold ${isWinner ? 'text-emerald-700' : 'text-slate-700'}">
+                  ${pct}% <span class="text-xs font-medium text-slate-500">(${counts[oIdx]} votes)</span>
+                </div>
+              </div>
+              <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-500 ${isWinner ? 'bg-emerald-600' : 'bg-slate-400'}" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-wrap items-start justify-between gap-2 mb-4">
+              <div class="flex items-start gap-3">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-extrabold flex-shrink-0">Q${idx + 1}</span>
+                <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">${escapeHtml(item.q)}</h3>
+              </div>
+              <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
+                Total Responses: ${totalVotes}
+              </span>
+            </div>
+            <div class="space-y-2.5">
+              ${barsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /*************************************************************************
+     * 7. UTILITIES & BOOTSTRAP
+     *************************************************************************/
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-900 text-white'
+      };
+      toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold pointer-events-auto fade-in flex items-center justify-between gap-3`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initializeBaselineTally();
+
+      // Restore active session if available
+      const savedIdentifier = localStorage.getItem(STORAGE_KEYS.SESSION) || sessionStorage.getItem(STORAGE_KEYS.SESSION);
+      if (savedIdentifier) {
+        const found = getUsers().find(u => u.identifier === savedIdentifier);
+        if (found) {
+          currentUser = found;
+          updateUserNavbar();
+          navigateTo('home');
+          return;
+        }
+      }
+      navigateTo('auth');
+    });
+  </script>
+</body>
+</html>
